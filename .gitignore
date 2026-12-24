@@ -5,8 +5,7 @@ __pycache__/
 **/target
 /target
 Cargo.lock.bak
-site/dist
-site/node_modules
+site-dist/
 
 # Private working record, kept out of the repository.
 /REFRESH*.md
