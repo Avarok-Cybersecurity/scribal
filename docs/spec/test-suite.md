@@ -1,6 +1,6 @@
 # Upstream test suite: how to run it against scribal
 
-The spec agent never opened the upstream test files or fixtures. Everything below comes from
+The spec author never opened the upstream test files or fixtures. Everything below comes from
 the repository file listing, pytest's collection output, and runtime tracing of which
 interface names and subprocess commands the suite uses.
 
@@ -91,6 +91,6 @@ not in the published wheel, unless drop-in replacement is a product goal.
 
 `golden.jsonl` (3 731 cases) and `cli.jsonl` (70 cases) were produced by this spec's own
 probes, not derived from the upstream fixtures. They can be committed under scribal's
-licence because they are outputs of black-box runs on inputs the spec agent wrote. Run
+licence because they are outputs of black-box runs on inputs the spec author wrote. Run
 them as scribal's primary conformance tests. The upstream suite is a second, independent
 check.
