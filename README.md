@@ -125,10 +125,12 @@ html2text's API and output.
 - One machine: an Apple M3 Max under macOS, Python 3.13.3. Linux and Windows wheels are built and tested in CI but
   were not benchmarked.
 - Output equality is checked by html2text's own suite (196 tests), 3,731 recorded behaviours, 70 command-line cases
-  and differential tests on random documents (24,000 per local run, plus an exhaustive search of short
-  quote/list/pre sequences). No output difference is known; that does not prove there are none.
-- Tokenizer edge cases follow CPython 3.13.3's `html.parser`. On other Python versions html2text inherits that
-  version's tokenizer, so its output on malformed HTML can differ from scribal's.
+  and differential tests on random documents (70,000 on each of 18 interpreters, plus an exhaustive search of
+  short quote/list/pre sequences). No output difference is known; that does not prove there are none.
+- html2text's output depends on the running Python's `html.parser`, which CPython changed in patch releases.
+  scribal reproduces the 11 revisions shipped from 3.9.0 to 3.15.3 and picks one by `sys.version_info`; it was
+  checked on 18 interpreters. A Linux distribution that backports parser fixes under an older version number
+  gets the revision of that number.
 - Changing the regular expressions in `html2text.config` at run time changes html2text's behaviour but not scribal's
   (setting defaults and `UNIFIABLE` do take effect).
 
@@ -141,7 +143,7 @@ listed in [docs/COMPAT.md](docs/COMPAT.md).
 ## How it works
 
 `HTML2Text.handle()` reads the instance's settings once and passes them, with the HTML string, to the Rust core in one
-call. The core tokenizes with a port of CPython's `html.parser` state machine (whose leniency the output depends on),
+call. The core tokenizes with a port of CPython's `html.parser` state machine, in the revision the running Python ships (the output depends on its leniency),
 then renders in one pass into a single string: block structure, list nesting, emphasis spacing, link and reference
 handling, Markdown escaping and re-wrapping at `body_width`. Reference links are kept in an index map, so a page of
 links is linear rather than quadratic. The GIL is released during conversion; `tag_callback`, the one per-tag Python
