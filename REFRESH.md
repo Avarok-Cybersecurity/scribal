@@ -71,3 +71,11 @@ contrastTable: 140 rows, 0 failing, assertContrast ok; accent minimum light 5.49
 ## Release route
 PyPI trusted publishing via release.yml (environment `pypi`, v* tags). A brand-new PyPI project
 needs a pending publisher, which only the owner can add (registries.md): owner launch list.
+
+## Decision (2026-12-24): parser revision follows the interpreter
+CI (CPython 3.13.18) found that html2text's output depends on the interpreter's stdlib
+html.parser, which CPython changed in 3.13.4/.6/.8/.10/.18 and in backports to 3.9-3.12. On 3.13.11,
+731 of 4,000 random documents differ from 3.13.3 behaviour, and html2text itself disagrees with 44
+of its own 3.13.3 golden cases. Decision: scribal ports each PSF html.parser revision and selects it
+by sys.version_info (one table), so it matches html2text on the interpreter it runs on; goldens stay
+pinned to 3.13.3; the differential runs on the newest patch of every supported line.
