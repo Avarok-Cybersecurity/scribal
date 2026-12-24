@@ -74,7 +74,7 @@ jobs:
         shell: bash
         run: |
           python -m pip install pytest==9.2.0
-          python -m pip install --no-index --find-links dist scribal
+          python -m pip install --no-index --find-links dist scribal-md
           python -m pytest -q tests
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -112,7 +112,7 @@ jobs:
         shell: bash
         run: |
           python -m pip install "pytest==${{ matrix.pytest }}"
-          python -m pip install --no-index --find-links dist scribal
+          python -m pip install --no-index --find-links dist scribal-md
           python -m pytest -q -p no:cacheprovider tests
 
   sdist:
@@ -152,9 +152,9 @@ jobs:
         env:
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/scribal/${VERSION}/json")
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/scribal-md/${VERSION}/json")
           case "$code" in
-            200) echo "::notice::scribal ${VERSION} is already on PyPI"; echo "skip=true" >> "$GITHUB_OUTPUT" ;;
+            200) echo "::notice::scribal-md ${VERSION} is already on PyPI"; echo "skip=true" >> "$GITHUB_OUTPUT" ;;
             404) echo "skip=false" >> "$GITHUB_OUTPUT" ;;
             *) echo "::error::PyPI answered ${code}"; exit 1 ;;
           esac

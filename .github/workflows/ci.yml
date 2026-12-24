@@ -206,7 +206,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -m pip install --no-index --find-links dist scribal
+          python -m pip install --no-index --find-links dist scribal-md
           python -c "import scribal; assert scribal.html2text('<p>a <b>b</b></p>') == 'a **b**\n\n'"
           echo '<h1>t</h1>' | scribal | grep -qx '# t'
           if python -c "import html2text" 2>/dev/null; then echo "the wheel must not ship html2text"; exit 1; fi

@@ -54,7 +54,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -m pip install --no-index --find-links dist scribal
+          python -m pip install --no-index --find-links dist scribal-md
           bash compat/run-upstream-suite.sh | tee "$RUNNER_TEMP/suite.log"
       - name: Summary
         if: always()
