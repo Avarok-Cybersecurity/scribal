@@ -1,8 +1,8 @@
 # REFRESH — pypi:html2text
 
 Project name **scribal** (PyPI `scribal`, repo Avarok-Cybersecurity/scribal, site scribal.avarok.net).
-Chosen through /auto-refresh-software on 2026-12-24 (shortlist-2026-12-24.md #4, picked over
-dtoa-short for direct reach); run by a software-refresher agent.
+Started 2026-12-24: chosen for its direct reach (15.9M downloads a month) and a measurable speed
+thesis.
 
 ## Target facts (phase 0, 2026-12-24)
 - PyPI `html2text` 2025.4.15, LICENSE file GPL-3.0-or-later (vetting read the licence file).
@@ -63,7 +63,7 @@ contrastTable: 140 rows, 0 failing, assertContrast ok; accent minimum light 5.49
 
 ## Roles
 - Spec agent: separate Opus agent (dirty side). Disclosed in docs/spec/SOURCES.md: early uncaught tracebacks printed a few html2text source lines to the spec agent's terminal; the spec uses only exception types and messages, and the harness was changed to print only those. The implementer never saw them.
-- Implementer: software-refresher (clean side).
+- Implementer: the lead agent and its implementation subagents (clean side).
 
 ## Negative controls
 16 recorded in docs/design/04-proof.md plus the pre-in-quoted-list regression (79836ec).
