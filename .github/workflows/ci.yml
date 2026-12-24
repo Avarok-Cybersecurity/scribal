@@ -101,25 +101,74 @@ jobs:
           maturin develop --release
           python -m pytest -q -p no:cacheprovider tests
 
-  differential:
-    name: differential tests against html2text 2025.4.15
-    runs-on: ubuntu-latest
+  golden:
+    name: golden cases on CPython 3.13.3, where they were recorded
+    # setup-python builds 3.13.3 for ubuntu-24.04, not for ubuntu-latest (26.04).
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.13"
+          python-version: "3.13.3"
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - name: every differential test runs against the oracle (none skipped)
+      - name: the interpreter selects the goldens' parser revision itself, and they replay
         shell: bash
         run: |
           set -euo pipefail
           python -m venv .venv
           source .venv/bin/activate
-          python -m pip install maturin==1.17.0 pytest==9.2.0 hypothesis==6.177.3 html2text==2025.4.15
+          python -m pip install maturin==1.17.0 pytest==9.2.0
           maturin develop --release
-          python -m pytest -q -p no:cacheprovider -rs tests/test_differential.py | tee "$RUNNER_TEMP/diff.log"
+          python -c "import scribal, scribal._parser as p; assert scribal._parser_revision == p.revision_for((3, 13, 3))[0], scribal._parser_revision"
+          SCRIBAL_REQUIRE_CHECKED=1 python -m pytest -q -p no:cacheprovider tests/test_golden.py tests/test_parser_revision.py
+
+  differential:
+    name: differential tests against html2text 2025.4.15 (Python ${{ matrix.python }})
+    # Every line's newest patch and 3.13.3; setup-python has them all for ubuntu-24.04.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.13.3", "3.14"]
+        include:
+          # The newest pytest and hypothesis each line can install.
+          - python: "3.9"
+            pins: pytest==8.4.2 hypothesis==6.141.1
+          - python: "3.10"
+            pins: pytest==9.2.0 hypothesis==6.168.5
+          - python: "3.11"
+            pins: pytest==9.2.0 hypothesis==6.177.3
+          - python: "3.12"
+            pins: pytest==9.2.0 hypothesis==6.177.3
+          - python: "3.13"
+            pins: pytest==9.2.0 hypothesis==6.177.3
+          - python: "3.13.3"
+            pins: pytest==9.2.0 hypothesis==6.177.3
+          - python: "3.14"
+            pins: pytest==9.2.0 hypothesis==6.177.3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: every differential test runs against the oracle (none skipped)
+        shell: bash
+        env:
+          # Fail when the runner's CPython is newer than the revision table knows.
+          SCRIBAL_REQUIRE_CHECKED: "1"
+          PINS: ${{ matrix.pins }}
+        run: |
+          set -euo pipefail
+          python -m venv .venv
+          source .venv/bin/activate
+          # shellcheck disable=SC2086 # PINS holds several requirements
+          python -m pip install maturin==1.17.0 $PINS html2text==2025.4.15
+          maturin develop --release
+          python -c "import sys, scribal; print(f'CPython {sys.version.split()[0]}: html.parser revision {scribal._parser_revision}')" | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m pytest -q -p no:cacheprovider -rs tests/test_differential.py tests/test_parser_revision.py | tee "$RUNNER_TEMP/diff.log"
           if grep -q skipped "$RUNNER_TEMP/diff.log"; then echo "differential tests were skipped"; exit 1; fi
 
   generated:

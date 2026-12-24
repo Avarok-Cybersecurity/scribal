@@ -33,8 +33,13 @@ jobs:
           - os: ubuntu-24.04
             python: "3.9"
             pytest: "8.4.2"
+          # The newest 3.13, and 3.13.3 (built for ubuntu-24.04 only), where the goldens
+          # were recorded: scribal reproduces each one's html.parser.
           - os: ubuntu-latest
             python: "3.13"
+            pytest: "9.2.0"
+          - os: ubuntu-24.04
+            python: "3.13.3"
             pytest: "9.2.0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
