@@ -7,8 +7,8 @@
 > html2text's own test suite (196 tests) passes unmodified against it. It is an independent
 > implementation with a Rust core.
 
-Package: scribal; PyPI https://pypi.org/project/scribal/
-Version: 0.1.0
+Package: scribal-md (import scribal); PyPI https://pypi.org/project/scribal-md/
+Version: 0.1.1
 License: MIT OR Apache-2.0
 Repository: https://github.com/Avarok-Cybersecurity/scribal
 Website: https://scribal.avarok.net

@@ -9,7 +9,7 @@ function, `HTML2Text` class, 35 settings, `config`, `utils` and `elements` modul
 flags and output as [html2text](https://pypi.org/project/html2text/) 2025.4.15. html2text's own
 196-test suite passes unmodified against it. The core is written in Rust and releases the GIL while
 it converts, so on 16 threads scribal is 117× faster than html2text. Install it with
-`pip install scribal` ([PyPI](https://pypi.org/project/scribal/)); it needs CPython 3.9 or newer, has
+`pip install scribal-md` ([PyPI](https://pypi.org/project/scribal-md/)); it needs CPython 3.9 or newer, has
 no runtime dependencies, and is licensed MIT OR Apache-2.0.
 
 ## What is scribal?
@@ -46,7 +46,7 @@ Change one import. Nothing else has to change:
 + import scribal as html2text
 ```
 
-In `requirements.txt`, replace `html2text==2025.4.15` with `scribal==0.1.0`. The command is
+In `requirements.txt`, replace `html2text==2025.4.15` with `scribal-md==0.1.1`. The command is
 `scribal` instead of `html2text`, with the same flags and the same output. Every public name,
 setting, constant and flag has a row in [the compatibility notes](https://scribal.avarok.net/docs/compat/),
 including the few documented differences: the version attributes, the command name, and converter

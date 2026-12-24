@@ -40,6 +40,14 @@ def _html_to_markdown() -> Convert:
     return lambda html, _settings: convert(html).content
 
 
+#: The PyPI distribution each contender is installed as, for its version.
+DISTRIBUTIONS: Dict[str, str] = {
+    "scribal": "scribal-md",
+    "html2text": "html2text",
+    "markdownify": "markdownify",
+    "html-to-markdown": "html-to-markdown",
+}
+
 FACTORIES: Dict[str, Callable[[], Convert]] = {
     "scribal": lambda: _html2text_like("scribal"),
     "html2text": lambda: _html2text_like("html2text"),
@@ -51,4 +59,4 @@ FACTORIES: Dict[str, Callable[[], Convert]] = {
 def load(contender_id: str) -> Contender:
     if contender_id not in FACTORIES:
         raise SystemExit(f"unknown contender {contender_id!r}")
-    return Contender(contender_id, version(contender_id), FACTORIES[contender_id]())
+    return Contender(contender_id, version(DISTRIBUTIONS[contender_id]), FACTORIES[contender_id]())

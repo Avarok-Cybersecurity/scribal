@@ -12,7 +12,7 @@ alt="scribal" height="72">
 The same `html2text()` function, `HTML2Text` class, 35 settings, `config`/`utils`/`elements` modules, command-line
 flags and output as html2text 2025.4.15. html2text's own test suite passes unmodified against scribal. MIT OR Apache-2.0.
 
-[![PyPI](https://img.shields.io/pypi/v/scribal?style=flat-square&color=a21caf)](https://pypi.org/project/scribal/)
+[![PyPI](https://img.shields.io/pypi/v/scribal-md?style=flat-square&color=a21caf)](https://pypi.org/project/scribal-md/)
 [![CI](https://img.shields.io/github/actions/workflow/status/Avarok-Cybersecurity/scribal/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/Avarok-Cybersecurity/scribal/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square)](#license)
 [![python](https://img.shields.io/badge/python->=3.9-3776AB?style=flat-square)](#compatibility)
@@ -26,7 +26,7 @@ flags and output as html2text 2025.4.15. html2text's own test suite passes unmod
 
 ---
 
-**Status.** Version 0.1.0.
+**Status.** Version 0.1.1.
 
 **What it is.** scribal turns HTML into plain text that is also readable Markdown: headings become `#` lines,
 emphasis `_x_` and `**x**`, links `[text](url)` or reference links, lists, pipe tables and re-wrapped paragraphs. It
@@ -47,8 +47,10 @@ table below and in the raw JSON lines.
 ## Quick start
 
 ```sh
-pip install scribal
+pip install scribal-md
 ```
+
+The package is `scribal-md` on PyPI; the module it installs is `scribal`.
 
 ```python
 import scribal
@@ -73,7 +75,7 @@ Change the import; nothing else:
 + import scribal as html2text
 ```
 
-In `requirements.txt`, replace `html2text==2025.4.15` with `scribal==0.1.0`. The command is `scribal` instead of
+In `requirements.txt`, replace `html2text==2025.4.15` with `scribal-md==0.1.1`. The command is `scribal` instead of
 `html2text`, with the same flags. Item-by-item status, including the few documented differences (version attributes,
 the command name, internal converter state): [docs/COMPAT.md](docs/COMPAT.md).
 

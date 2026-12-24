@@ -3,8 +3,8 @@ requires = ["maturin>=1.7,<2"]
 build-backend = "maturin"
 
 [project]
-name = "scribal"
-version = "0.1.0"
+name = "scribal-md"
+version = "0.1.1"
 description = "Fast HTML to Markdown in Rust: a drop-in for html2text 2025.4.15 with byte-identical output"
 requires-python = ">=3.9"
 license = "MIT OR Apache-2.0"
