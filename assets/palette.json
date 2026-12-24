@@ -1,0 +1,8 @@
+{
+  "name": "scribal",
+  "accent": { "light": "#a21caf", "dark": "#f0abfc" },
+  "mark": {
+    "light": { "ink": "#6E59A5", "dye": "#a21caf" },
+    "dark": { "ink": "#9B87F5", "dye": "#f0abfc" }
+  }
+}

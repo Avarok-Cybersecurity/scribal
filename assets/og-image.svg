@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="scribal: a drop-in replacement for html2text 2025.4">
+  <title>scribal: a drop-in replacement for html2text 2025.4</title>
+  <rect width="1200" height="630" fill="#0c0a18"/>
+  <svg x="80" y="96" width="176" height="176" viewBox="0 0 64 64">
+  <path d="M19 18 L7 32 L19 46" fill="none" stroke="#9B87F5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="26" y="12" width="32" height="9" rx="4.5" fill="#f0abfc"/>
+  <rect x="26" y="30" width="30" height="9" rx="4.5" fill="#9B87F5"/>
+  <rect x="26" y="46" width="20" height="9" rx="4.5" fill="#9B87F5"/>
+  </svg>
+  <g font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="296" y="215" font-size="108" font-weight="700" fill="#f1eefb">scribal</text>
+    <text x="80" y="362" font-size="44" font-weight="600" fill="#f1eefb">A drop-in replacement for html2text 2025.4</text>
+    <text x="80" y="420" font-size="30" fill="#b9b2cf">HTML to Markdown-structured text: same API, same output</text>
+    <text x="80" y="470" font-size="30" fill="#b9b2cf">A Rust core behind the Python module, no Python tokenizer</text>
+    <text x="80" y="560" font-size="24" fill="#b9b2cf">MIT OR Apache-2.0 · github.com/Avarok-Cybersecurity/scribal</text>
+  </g>
+</svg>
