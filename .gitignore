@@ -7,3 +7,6 @@ __pycache__/
 Cargo.lock.bak
 site/dist
 site/node_modules
+
+# Private working record, kept out of the repository.
+/REFRESH*.md

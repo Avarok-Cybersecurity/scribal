@@ -2,10 +2,10 @@
 
 This spec describes **html2text 2025.4.15** (PyPI, GPL-3.0-or-later, by Aaron Swartz and
 contributors, maintained by Alireza Savand). It was written for a clean-room
-reimplementation (scribal, MIT OR Apache-2.0). The spec agent read no implementation or test
+reimplementation (scribal, MIT OR Apache-2.0). The spec author read no implementation or test
 source of html2text. The spec contains no code from html2text or anywhere else. API names,
 option names, CLI flags, defaults, help text and exact output strings are reproduced as
-interface. Everything else is described in the spec agent's own words, from observation.
+interface. Everything else is described in the spec author's own words, from observation.
 
 ## Documents read
 
@@ -38,7 +38,7 @@ sdist, the wheel, installed site-packages files, `inspect.getsource` output, `to
   `--version`.
 - Behaviour: probe scripts called `HTML2Text(...)` with chosen settings and `handle()`,
   `feed()`/`finish()`, `optwrap()` and the public `utils` functions on inputs written by the
-  spec agent. They also ran the CLI as a subprocess. Every example in the spec was generated
+  spec author. They also ran the CLI as a subprocess. Every example in the spec was generated
   by `build.py`, which runs the package on the listed inputs.
 - Upstream test suite: fetched from the tag tarball and run with pytest **without opening
   any of its files**. Only pytest's own collection and summary output, a subprocess-argv
@@ -78,6 +78,6 @@ URLs are recorded there. The pages are not committed.
 
 ## Licence note for the implementer
 
-The spec and both JSONL files are original work of the spec agent: prose, plus outputs
+The spec and both JSONL files are original work of the spec author: prose, plus outputs
 recorded from inputs it wrote. They may be committed to scribal under MIT OR Apache-2.0.
 The upstream test suite (GPL-3.0-or-later) may only be fetched and run, never committed.
