@@ -1,22 +1,13 @@
-# site/build.mjs reads this file (GeoHarness does not). Values the template cannot derive.
+# GeoHarness reads this file for its project generator (adapter project). Values the template cannot derive.
 contact = "contact@avarok.net"
 manifest = "pyproject.toml"
 docsDirs = ["docs", "docs/design", "docs/compat"]
 docsDescription = "The {name} documentation: item-by-item compatibility with {replaces.name} {replaces.version}, design notes, the proof plan and the benchmark method."
 homeCards = ["How it works", "What this does not prove"]
 
-[replaces]
-name = "html2text"
-version = "2025.4.15"
-license = "GPL-3.0-or-later"
-
 [software]
 programmingLanguage = ["Python", "Rust"]
 applicationSubCategory = "Python library"
-
-[accent]
-light = "#a21caf"
-dark = "#f0abfc"
 
 [hero]
 headline = "A drop-in for {replaces.name}. Converts {stat1} faster, with the same output."
