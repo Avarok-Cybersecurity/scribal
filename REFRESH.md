@@ -59,7 +59,10 @@ contrastTable: 140 rows, 0 failing, assertContrast ok; accent minimum light 5.49
 | 3 | design written before code | green | docs/DESIGN.md, docs/design/03-speed.md (implementer's first input) |
 | 4-5 | TDD build; fidelity | green | golden 3,731/3,731, CLI 70/70, 3,824 pytest, 35 Rust tests, upstream suite 196 passed (re-run by me on a fresh wheel); differential 24,000 docs + 433,920 exhaustive short sequences, 0 differences; one fuzz mismatch fixed in 79836ec |
 | 6 | beat target 1T and MT, same output | green | wikipedia 15.81x (1T), 51.05x (4T), 117.50x (16T) vs html2text 2025.4.15; bench/results/2026-12-24-apple-m3-max.jsonl; equality checked before timing |
-| 7 | repo filled out | in progress | README, community files, release.yml, site (115 site tests, build ok) |
+| 7 | repo filled out | green | check-repo.sh: complete; PR #2 merged on 29/29 green (baa78b4) |
+| 8 | site | green (deploy step red) | scribal.avarok.net serves /, llms.txt, sitemap, robots, docs, markdown twins (200, br, CSP, HSTS); site run 51571782540 failed only at the zone step: Cloudflare http_response_compression phase full (11 of 10 rules), owner item |
+| 9 | release pipeline | ready | release.yml (wheels x6, sdist, wheel on 3.9-3.13, OIDC publish); env `pypi` (v* tags); tag v0.1.0 signed on baa78b4 |
+| 10 | launch | partial | repo public; footers merged in all 10 sibling repos; career.json (tbraun96#24); PyPI waits for the owner's pending publisher |
 
 ## Roles
 - Spec agent: separate Opus agent (dirty side). Disclosed in docs/spec/SOURCES.md: early uncaught tracebacks printed a few html2text source lines to the spec agent's terminal; the spec uses only exception types and messages, and the harness was changed to print only those. The implementer never saw them.
@@ -79,3 +82,11 @@ html.parser, which CPython changed in 3.13.4/.6/.8/.10/.18 and in backports to 3
 of its own 3.13.3 golden cases. Decision: scribal ports each PSF html.parser revision and selects it
 by sys.version_info (one table), so it matches html2text on the interpreter it runs on; goldens stay
 pinned to 3.13.3; the differential runs on the newest patch of every supported line.
+
+## Launch (2026-12-24)
+- Owner: add the PyPI pending publisher (project `scribal`, owner Avarok-Cybersecurity, repo
+  `scribal`, workflow `release.yml`, environment `pypi`), then publish the GitHub release `v0.1.0`
+  (that event runs release.yml and publishes).
+- Owner: the Cloudflare zone's response-compression phase holds 10 rules, one per project site;
+  consolidate them (one rule over all hostnames) so new sites' zone step passes.
+- Announcement kit: ~/Downloads/release-scribal/ (hold until PyPI publish).
