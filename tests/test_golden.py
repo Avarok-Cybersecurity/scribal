@@ -54,6 +54,13 @@ def _argparse_layout_matches(case: dict) -> bool:
     return not ({"-h", "--help"} & set(case["args"])) or sys.version_info >= (3, 13)
 
 
+def _newlines(text: str) -> str:
+    # On Windows, what the command prints through text-mode sys.stdout (argparse's --version
+    # and help, the decode warning) arrives as CRLF, as html2text's own command prints it
+    # there. The cases were recorded on POSIX, so on Windows both sides are compared with LF.
+    return text.replace("\r\n", "\n") if sys.platform == "win32" else text
+
+
 @pytest.mark.parametrize("case", CLI, ids=[f"{i + 1}-{' '.join(c['args'])[:40]}" for i, c in enumerate(CLI)])
 def test_cli(case: dict, tmp_path: Path) -> None:
     if not _argparse_layout_matches(case):
@@ -70,7 +77,7 @@ def test_cli(case: dict, tmp_path: Path) -> None:
         cwd=tmp_path,
         env=env,
     )
-    assert run.stdout.decode("utf-8") == case["stdout"]
+    assert _newlines(run.stdout.decode("utf-8")) == _newlines(case["stdout"])
     assert run.returncode == case["exit"]
     lines = [line for line in run.stderr.decode("utf-8").splitlines() if line.strip()]
     assert (lines[-1] if lines else "") == case["stderr_last_line"]
