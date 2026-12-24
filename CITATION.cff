@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using these metadata."
+type: software
+title: "scribal"
+abstract: >-
+  HTML to Markdown-structured text for Python: an independent implementation of the html2text
+  2025.4.15 interface (html2text(), HTML2Text and its settings, the config, utils and elements
+  modules, the command line) with the same output, from a Rust core that releases the GIL.
+authors:
+  - family-names: "Braun"
+    given-names: "Thomas"
+version: "0.1.0"
+date-released: "2026-12-24"
+license: "MIT OR Apache-2.0"
+repository-code: "https://github.com/Avarok-Cybersecurity/scribal"
+url: "https://scribal.avarok.net"
+keywords:
+  - "html2text"
+  - "html-to-markdown"
+  - "markdown"
+  - "python"
+  - "rust"
+  - "drop-in-replacement"

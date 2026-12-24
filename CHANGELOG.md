@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to scribal are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-24
+
+### Added
+
+- The html2text 2025.4.15 interface: `html2text()`, `HTML2Text` with all 35 settings and
+  `tag_callback`, the `config`, `utils` and `elements` modules, and the `scribal` command
+  with html2text's flags.
+- A Rust core: a port of CPython 3.13.3's `html.parser` tokenizer and a single-pass writer;
+  the GIL is released during conversion.
+- Proof: html2text's own test suite (196 tests) run in CI, 3,731 recorded behaviours, 70
+  command-line cases, differential tests against html2text, property tests.
+- Benchmarks against html2text, markdownify and html-to-markdown.
+
+[Unreleased]: https://github.com/Avarok-Cybersecurity/scribal/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Avarok-Cybersecurity/scribal/releases/tag/v0.1.0
