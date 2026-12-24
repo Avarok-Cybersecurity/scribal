@@ -1,0 +1,81 @@
+# site/build.mjs reads this file (GeoHarness does not). Values the template cannot derive.
+contact = "contact@avarok.net"
+manifest = "pyproject.toml"
+docsDirs = ["docs", "docs/design", "docs/compat"]
+docsDescription = "The {name} documentation: item-by-item compatibility with {replaces.name} {replaces.version}, design notes, the proof plan and the benchmark method."
+homeCards = ["How it works", "What this does not prove"]
+
+[replaces]
+name = "html2text"
+version = "2025.4.15"
+license = "GPL-3.0-or-later"
+
+[software]
+programmingLanguage = ["Python", "Rust"]
+applicationSubCategory = "Python library"
+
+[accent]
+light = "#a21caf"
+dark = "#f0abfc"
+
+[hero]
+headline = "A drop-in for {replaces.name}. Converts {stat1} faster, with the same output."
+lede = "HTML to Markdown-structured text for Python, with the same html2text() function, HTML2Text class, settings, command-line flags and output as html2text 2025.4.15. html2text's own test suite passes unmodified. A Rust core that releases the GIL. MIT OR Apache-2.0."
+actions = [
+  { label = "Get started", href = "/#quick-start" },
+  { label = "See the benchmarks", href = "/#benchmarks" },
+]
+migration = [
+  "- import html2text",
+  "+ import scribal as html2text",
+]
+
+[[stats]]
+label = "faster on Wikipedia pages vs html2text"
+sub = "{ours} vs {theirs} MB/s · 4 real articles · 1 thread"
+from = { file = "bench/results/2026-12-24-apple-m3-max.jsonl", key = "contender", where = { workload = "wikipedia", threads = 1 }, metric = "MBps", ours = "scribal", theirs = "html2text", better = "higher" }
+
+[[stats]]
+label = "faster at 16 threads"
+sub = "{ours} vs {theirs} MB/s · the GIL is released while converting"
+from = { file = "bench/results/2026-12-24-apple-m3-max.jsonl", key = "contender", where = { workload = "wikipedia", threads = 16 }, metric = "MBps", ours = "scribal", theirs = "html2text", better = "higher" }
+
+[[stats]]
+label = "on html2text's own tests"
+sub = "html2text 2025.4.15's 196 tests pass unmodified against scribal"
+value = "0 fail"
+
+[bench]
+file = "bench/results/2026-12-24-apple-m3-max.jsonl"
+key = "contender"
+where = { workload = "wikipedia", threads = 1 }
+metric = "MBps"
+title = "Convert 4 Wikipedia articles, 1 thread"
+caption = "Median of {runs} runs on an {cpu}. Raw data is committed; the chart is generated from it."
+unit = "MB of HTML per second, higher is better"
+rows = [
+  { match = "scribal", label = "scribal 0.1.0", ours = true },
+  { match = "html-to-markdown", label = "html-to-markdown 4.1.1 (different output)", ours = false },
+  { match = "html2text", label = "html2text 2025.4.15", ours = false },
+  { match = "markdownify", label = "markdownify 1.2.4 (different output)", ours = false },
+]
+
+[[nav]]
+label = "Docs"
+href = "/docs/"
+
+[[nav]]
+label = "Benchmarks"
+href = "/#benchmarks"
+
+[[nav]]
+label = "Compatibility"
+href = "/docs/compat/"
+
+[[nav]]
+label = "GitHub"
+href = "{repo}"
+
+[[nav]]
+label = "PyPI"
+href = "{registry}"
