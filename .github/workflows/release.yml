@@ -85,17 +85,18 @@ jobs:
   wheel-pythons:
     name: wheel on Python ${{ matrix.python }}
     needs: wheels
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: true
       matrix:
         include:
-          # pytest 9 needs Python 3.10; 8.4.2 is the last release for 3.9.
-          - { python: "3.9", pytest: "8.4.2" }
-          - { python: "3.10", pytest: "9.2.0" }
-          - { python: "3.11", pytest: "9.2.0" }
-          - { python: "3.12", pytest: "9.2.0" }
-          - { python: "3.13", pytest: "9.2.0" }
+          # pytest 9 needs Python 3.10; 8.4.2 is the last release for 3.9. setup-python has no
+          # 3.9 for ubuntu-latest (26.04), so that row runs on 24.04.
+          - { python: "3.9", pytest: "8.4.2", os: ubuntu-24.04 }
+          - { python: "3.10", pytest: "9.2.0", os: ubuntu-latest }
+          - { python: "3.11", pytest: "9.2.0", os: ubuntu-latest }
+          - { python: "3.12", pytest: "9.2.0", os: ubuntu-latest }
+          - { python: "3.13", pytest: "9.2.0", os: ubuntu-latest }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
