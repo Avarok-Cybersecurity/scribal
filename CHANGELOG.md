@@ -6,6 +6,13 @@ All notable changes to scribal are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-24
+
+### Changed
+
+- Published on PyPI as scribal-md (`pip install scribal-md`). The module, the import
+  (`import scribal`) and the `scribal` command are unchanged.
+
 ## [0.1.0] - 2026-12-24
 
 ### Added
@@ -19,5 +26,6 @@ All notable changes to scribal are recorded here. The format follows
   command-line cases, differential tests against html2text, property tests.
 - Benchmarks against html2text, markdownify and html-to-markdown.
 
-[Unreleased]: https://github.com/Avarok-Cybersecurity/scribal/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Avarok-Cybersecurity/scribal/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/Avarok-Cybersecurity/scribal/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Avarok-Cybersecurity/scribal/releases/tag/v0.1.0

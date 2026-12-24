@@ -30,7 +30,7 @@ output.
 ## The differences
 
 - **Version attributes.** `scribal.__version__` and `scribal._version.version` give
-  scribal's own version (`(0, 1, 0)` and `"0.1.0"`). html2text gives `(2025, 4, 15)`.
+  scribal's own version (`(0, 1, 1)` and `"0.1.1"`). html2text gives `(2025, 4, 15)`.
   `scribal._version.compat_version` is `"2025.4.15"`, and `scribal --version` prints that.
 - **Distribution and command name.** The wheel is `scribal`. It installs the module
   `scribal` and the command `scribal`. It does not ship a top-level `html2text` module, so

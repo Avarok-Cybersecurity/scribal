@@ -382,7 +382,7 @@ dependencies = [
 
 [[package]]
 name = "scribal-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "memchr",
  "proptest",
@@ -391,7 +391,7 @@ dependencies = [
 
 [[package]]
 name = "scribal-py"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "pyo3",
  "scribal-core",
