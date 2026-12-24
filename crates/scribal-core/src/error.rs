@@ -10,6 +10,9 @@ pub enum ErrorKind {
     Assertion,
     NotImplemented,
     ZeroDivision,
+    Overflow,
+    /// An allocation the interpreter would refuse; Python's `MemoryError` carries no message.
+    Memory,
     /// The embedding's tag hook failed; the embedding holds the real error.
     Hook,
 }

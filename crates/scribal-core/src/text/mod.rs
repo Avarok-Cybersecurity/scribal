@@ -1,10 +1,12 @@
 //! Pure text utilities with CPython semantics: character classes, entities, escaping,
 //! wrapping, table padding, CSS helpers and URL joining.
 
+pub mod bigdec;
 pub mod chars;
 pub mod css;
 pub mod entities;
 pub mod escape;
+pub mod intlimit;
 pub mod optwrap;
 pub mod pad;
 pub mod pyint;

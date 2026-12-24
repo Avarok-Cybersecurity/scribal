@@ -46,6 +46,9 @@ pub struct Settings {
     /// `config.UNIFIABLE` when the caller changed it from the stock table (`None` otherwise):
     /// named entities are looked up in it at conversion time, as html2text does.
     pub unifiable: Option<HashMap<String, String>>,
+    /// The interpreter's digit limit, which `int()` and `str()` of a list number or a character
+    /// reference obey.
+    pub int_limit: crate::text::intlimit::IntLimit,
 }
 
 /// The subset of settings the wrapping pass reads.

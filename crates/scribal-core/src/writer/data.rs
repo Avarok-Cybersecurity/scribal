@@ -6,6 +6,7 @@ use crate::text::chars::{is_space, strip};
 use crate::text::css::dumb_css_parser;
 use crate::text::entities::html5;
 use crate::text::escape::escape_md_section;
+use crate::text::intlimit::IntLimit;
 use crate::text::pyint;
 use std::collections::HashMap;
 
@@ -99,11 +100,11 @@ pub fn control_replacement(cp: u32) -> Option<u32> {
 }
 
 /// `HTML2Text.charref(name)`: `int()` of the name (hexadecimal after `x`), then the character.
-pub fn charref(name: &str, unicode_snob: bool) -> Result<String> {
+pub fn charref(name: &str, unicode_snob: bool, limit: IntLimit) -> Result<String> {
     let num = match name.chars().next() {
         None => return Err(Error::new(ErrorKind::Index, "string index out of range")),
-        Some('x' | 'X') => pyint::parse(&name[1..], 16)?,
-        Some(_) => pyint::parse(name, 10)?,
+        Some('x' | 'X') => pyint::parse(&name[1..], 16, limit)?,
+        Some(_) => pyint::parse(name, 10, limit)?,
     };
     let mut cp = if num.negative {
         u32::MAX

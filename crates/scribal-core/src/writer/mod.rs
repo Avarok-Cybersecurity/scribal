@@ -36,7 +36,7 @@ pub const NBSP_PLACEHOLDER: &str = "&nbsp_place_holder;";
 #[derive(Clone, Debug)]
 pub struct ListEl {
     pub name: &'static str,
-    pub num: i64,
+    pub num: crate::text::bigdec::BigDec,
 }
 
 /// The google_doc style stack entry: tag name, its style and whether it was a start tag.

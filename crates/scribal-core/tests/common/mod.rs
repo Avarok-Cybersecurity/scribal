@@ -47,6 +47,11 @@ pub fn defaults() -> Settings {
         ignore_tables: false,
         skip_internal_links: true,
         unifiable: None,
+        // CPython 3.13.3's default limit, where the goldens were recorded.
+        int_limit: scribal_core::text::intlimit::IntLimit {
+            max_digits: 4300,
+            wording: scribal_core::text::intlimit::LimitWording::Digits,
+        },
     }
 }
 

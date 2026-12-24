@@ -5,12 +5,25 @@
 use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::PyTuple;
+use scribal_core::text::intlimit::{IntLimit, LimitWording};
 use scribal_core::{Revision, Settings};
 
 /// The parser revision the Python layer chose (one of `PARSER_REVISIONS`).
 pub fn revision_of(name: &str) -> PyResult<Revision> {
     Revision::from_name(name)
         .ok_or_else(|| PyValueError::new_err(format!("unknown parser revision {name:?}")))
+}
+
+/// The digit limit as the Python layer passes it: `sys.get_int_max_str_digits()` (0 when there
+/// is none) and the index of its wording in `LIMIT_WORDINGS`.
+pub fn int_limit_of(max_digits: usize, wording: usize) -> PyResult<IntLimit> {
+    let wording = *LimitWording::ALL
+        .get(wording)
+        .ok_or_else(|| PyValueError::new_err(format!("unknown digit-limit wording {wording}")))?;
+    Ok(IntLimit {
+        max_digits,
+        wording,
+    })
 }
 
 /// The settings in the order `NAMES` lists them; the Python table must use the same order,
@@ -98,11 +111,11 @@ fn base(v: &Bound<'_, PyAny>) -> PyResult<String> {
 }
 
 /// Reads one tuple of setting values in `NAMES` order, followed by a changed
-/// `config.UNIFIABLE` (a dict) or `None`.
+/// `config.UNIFIABLE` (a dict) or `None`, then the digit limit and its wording (`int_limit_of`).
 pub fn from_tuple(t: &Bound<'_, PyTuple>) -> PyResult<Settings> {
-    if t.len() != NAMES.len() + 1 {
+    if t.len() != NAMES.len() + 3 {
         return Err(PyValueError::new_err(format!(
-            "expected {} settings and the entity table, got {} values",
+            "expected {} settings, the entity table and the digit limit, got {} values",
             NAMES.len(),
             t.len()
         )));
@@ -145,5 +158,9 @@ pub fn from_tuple(t: &Bound<'_, PyTuple>) -> PyResult<Settings> {
         ignore_tables: d.flag("ignore_tables")?,
         skip_internal_links: d.flag("skip_internal_links")?,
         unifiable: t.get_item(NAMES.len())?.extract()?,
+        int_limit: int_limit_of(
+            t.get_item(NAMES.len() + 1)?.extract()?,
+            t.get_item(NAMES.len() + 2)?.extract()?,
+        )?,
     })
 }

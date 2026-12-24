@@ -1,7 +1,8 @@
 //! Mapping core errors to the Python exceptions html2text raises.
 
 use pyo3::exceptions::{
-    PyAssertionError, PyIndexError, PyNotImplementedError, PyValueError, PyZeroDivisionError,
+    PyAssertionError, PyIndexError, PyMemoryError, PyNotImplementedError, PyOverflowError,
+    PyValueError, PyZeroDivisionError,
 };
 use pyo3::PyErr;
 use scribal_core::{Error, ErrorKind};
@@ -13,6 +14,8 @@ pub fn to_py(e: Error) -> PyErr {
         ErrorKind::Assertion => PyAssertionError::new_err(e.message),
         ErrorKind::NotImplemented => PyNotImplementedError::new_err(e.message),
         ErrorKind::ZeroDivision => PyZeroDivisionError::new_err(e.message),
+        ErrorKind::Overflow => PyOverflowError::new_err(e.message),
+        ErrorKind::Memory => PyMemoryError::new_err(()),
         ErrorKind::Hook => pyo3::exceptions::PyRuntimeError::new_err(e.message),
     }
 }

@@ -1,10 +1,11 @@
 //! The pure helpers behind `scribal.utils` and the wrapping/entity methods of `HTML2Text`.
 
 use crate::errors::to_py;
-use crate::settings::width;
+use crate::settings::{int_limit_of, width};
 use pyo3::exceptions::PyIndexError;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
+use scribal_core::text::intlimit::IntLimit;
 use scribal_core::text::{css, escape, optwrap as ow, pad};
 use scribal_core::WrapSettings;
 use std::collections::HashMap;
@@ -118,8 +119,10 @@ fn google_fixed_width_font(style: &Bound<'_, PyDict>) -> PyResult<bool> {
 }
 
 #[pyfunction]
-fn list_numbering_start(start: Option<&str>) -> i64 {
-    scribal_core::writer::numbering_start(start)
+fn list_numbering_start(start: Option<&str>, limit: usize, wording: usize) -> PyResult<String> {
+    scribal_core::writer::numbering_start(start, int_limit_of(limit, wording)?)
+        .to_str(IntLimit::NONE)
+        .map_err(to_py)
 }
 
 #[pyfunction]
@@ -146,13 +149,21 @@ fn optwrap(
 }
 
 #[pyfunction]
-fn google_nest_count(style: &Bound<'_, PyDict>, indent: i64) -> PyResult<i64> {
-    scribal_core::writer::nest_count(&props_of(style)?, indent).map_err(to_py)
+fn google_nest_count(
+    style: &Bound<'_, PyDict>,
+    indent: i64,
+    limit: usize,
+    wording: usize,
+) -> PyResult<String> {
+    scribal_core::writer::nest_count(&props_of(style)?, indent, int_limit_of(limit, wording)?)
+        .and_then(|n| n.to_str(IntLimit::NONE))
+        .map_err(to_py)
 }
 
 #[pyfunction]
-fn charref(name: &str, unicode_snob: bool) -> PyResult<String> {
-    scribal_core::writer::charref_text(name, unicode_snob).map_err(to_py)
+fn charref(name: &str, unicode_snob: bool, limit: usize, wording: usize) -> PyResult<String> {
+    let limit = int_limit_of(limit, wording)?;
+    scribal_core::writer::charref_text(name, unicode_snob, limit).map_err(to_py)
 }
 
 #[pyfunction]

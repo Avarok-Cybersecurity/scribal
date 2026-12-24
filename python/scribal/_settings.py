@@ -2,6 +2,7 @@
 and the command-line option that sets it. ``HTML2Text`` and ``scribal.cli`` both read it."""
 
 import operator
+import sys
 from typing import NamedTuple, Optional, Tuple
 
 from . import _scribal, config
@@ -81,6 +82,44 @@ def changed_unifiable() -> "Optional[dict[str, str]]":
     if table == _STOCK_UNIFIABLE_IN_USE or table == _STOCK_UNIFIABLE:
         return None
     return table
+
+
+#: How the limit's ``ValueError`` is worded, by the first release of each wording in a line
+#: (``Objects/longobject.c`` at the python/cpython tags), newest first. Lines after 3.11 use
+#: ``digits`` throughout.
+_LIMIT_WORDINGS = {
+    (3, 9): ((15, "hint"), (0, "short")),  # the limit arrived in 3.9.14
+    (3, 10): ((8, "hint"), (0, "short")),  # the limit arrived in 3.10.7
+    (3, 11): ((2, "digits"), (0, "hint")),
+}
+
+
+def limit_wording(version: Tuple[int, int, int]) -> str:
+    """The wording of ``version``'s digit-limit errors: ``short``, ``hint`` or ``digits``. A
+    distribution that backported the limit to an earlier patch release gets its line's first."""
+    for first, wording in _LIMIT_WORDINGS.get(version[:2], ((0, "digits"),)):
+        if version[2] >= first:
+            return wording
+    raise AssertionError("every line's wordings start at micro 0")
+
+
+#: This interpreter's wording, as its index in the extension's ``LIMIT_WORDINGS``.
+_RUNNING: Tuple[int, int, int] = (sys.version_info[0], sys.version_info[1], sys.version_info[2])
+LIMIT_WORDING = _scribal.LIMIT_WORDINGS.index(limit_wording(_RUNNING))
+
+
+def _no_digit_limit() -> int:
+    return 0
+
+
+#: The interpreter's current limit on the digits ``int()`` reads and ``str()`` writes, read at
+#: each call as ``int()`` does; 0 when there is none, as before 3.11, 3.10.7 and 3.9.14.
+current_digit_limit = getattr(sys, "get_int_max_str_digits", _no_digit_limit)
+
+
+def int_limit() -> Tuple[int, int]:
+    """The current digit limit and this interpreter's wording, as the extension takes them."""
+    return (current_digit_limit(), LIMIT_WORDING)
 
 
 def defaults() -> "dict[str, object]":

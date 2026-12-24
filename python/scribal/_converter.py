@@ -9,12 +9,15 @@ from . import _parser, _scribal, _settings, config
 from ._typing import OutCallback
 
 _setting_values = operator.attrgetter(*_settings.NAMES)
+_changed_unifiable = _settings.changed_unifiable
+_current_digit_limit = _settings.current_digit_limit
+_LIMIT_WORDING = _settings.LIMIT_WORDING
 
 
 def _read_settings(h: "HTML2Text") -> Tuple[Any, ...]:
-    """An instance's setting values in ``NAMES`` order, then any changed entity table: what
-    the extension reads at the start of each call."""
-    return _setting_values(h) + (_settings.changed_unifiable(),)
+    """An instance's setting values in ``NAMES`` order, then any changed entity table and the
+    interpreter's digit limit: what the extension reads at the start of each call."""
+    return _setting_values(h) + (_changed_unifiable(), _current_digit_limit(), _LIMIT_WORDING)
 
 _SCRIPT_SPLIT = "</' + 'script>"
 
@@ -182,10 +185,11 @@ class HTML2Text(html.parser.HTMLParser):
         self._after(piece_mode)
 
     def charref(self, name: str) -> str:
-        return _scribal.charref(name, self.unicode_snob)
+        return _scribal.charref(name, self.unicode_snob, *_settings.int_limit())
 
     def entityref(self, c: str) -> str:
         return _scribal.entityref(c, self.unicode_snob, _settings.changed_unifiable())
 
     def google_nest_count(self, style: Dict[str, str]) -> int:
-        return _scribal.google_nest_count(style, self.google_list_indent)
+        limit = _settings.int_limit()
+        return int(_scribal.google_nest_count(style, self.google_list_indent, *limit))

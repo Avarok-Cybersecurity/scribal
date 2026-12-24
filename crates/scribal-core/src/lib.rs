@@ -75,7 +75,7 @@ impl Sink for Events<'_, '_> {
         Ok(())
     }
     fn charref(&mut self, name: &str) -> Result<()> {
-        let text = writer::charref_text(name, self.w.s.unicode_snob)?;
+        let text = writer::charref_text(name, self.w.s.unicode_snob, self.w.s.int_limit)?;
         self.w.handle_data(&text, true);
         Ok(())
     }

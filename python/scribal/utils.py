@@ -3,7 +3,7 @@
 import html  # noqa: F401  (re-exported, as in html2text)
 from typing import Dict, List, Optional
 
-from . import _scribal, config
+from . import _scribal, _settings, config
 
 control_character_replacements: Dict[int, int] = dict(config._CONTROL)
 unifiable_n: Dict[int, str] = dict(config._UNIFIABLE_N)
@@ -56,7 +56,8 @@ def google_fixed_width_font(style: Dict[str, str]) -> bool:
 
 
 def list_numbering_start(attrs: Dict[str, Optional[str]]) -> int:
-    return _scribal.list_numbering_start(_attr(attrs, "start"))
+    limit = _settings.int_limit()
+    return int(_scribal.list_numbering_start(_attr(attrs, "start"), *limit))
 
 
 def skipwrap(para: str, wrap_links: bool, wrap_list_items: bool, wrap_tables: bool) -> bool:
