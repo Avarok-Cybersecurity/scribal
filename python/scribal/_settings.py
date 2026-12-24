@@ -1,9 +1,10 @@
 """The settings table: every ``HTML2Text`` setting, its type, where its default comes from,
 and the command-line option that sets it. ``HTML2Text`` and ``scribal.cli`` both read it."""
 
+import operator
 from typing import NamedTuple, Optional, Tuple
 
-from . import config
+from . import _scribal, config
 
 
 class Setting(NamedTuple):
@@ -52,6 +53,8 @@ SETTINGS: Tuple[Setting, ...] = (
 )
 
 NAMES: Tuple[str, ...] = tuple(s.name for s in SETTINGS)
+if list(NAMES) != _scribal.SETTING_NAMES:
+    raise ImportError("scribal._settings and the extension disagree on the settings order")
 
 
 def default(setting: Setting) -> object:
@@ -59,5 +62,29 @@ def default(setting: Setting) -> object:
     return getattr(config, setting.cfg) if setting.cfg else setting.fixed
 
 
+_FROM_CONFIG = tuple(s.name for s in SETTINGS if s.cfg)
+_read_config = operator.attrgetter(*(s.cfg for s in SETTINGS if s.cfg))
+_FIXED = {s.name: s.fixed for s in SETTINGS if not s.cfg}
+
+
+#: ``config.UNIFIABLE`` as shipped, and as it is once an ``HTML2Text`` has been created (which
+#: points ``nbsp`` at the placeholder, as html2text does).
+NBSP_PLACEHOLDER = "&nbsp_place_holder;"
+_STOCK_UNIFIABLE = dict(config.UNIFIABLE)
+_STOCK_UNIFIABLE_IN_USE = {**_STOCK_UNIFIABLE, "nbsp": NBSP_PLACEHOLDER}
+
+
+def changed_unifiable() -> "Optional[dict[str, str]]":
+    """``config.UNIFIABLE`` if it differs from the stock table, else None. Named entities are
+    looked up in it at conversion time, so a change made by the caller takes effect."""
+    table = config.UNIFIABLE
+    if table == _STOCK_UNIFIABLE_IN_USE or table == _STOCK_UNIFIABLE:
+        return None
+    return table
+
+
 def defaults() -> "dict[str, object]":
-    return {s.name: default(s) for s in SETTINGS}
+    """Every current default, as ``default`` gives them, in one pass over ``config``."""
+    values: "dict[str, object]" = dict(zip(_FROM_CONFIG, _read_config(config)))
+    values.update(_FIXED)
+    return values

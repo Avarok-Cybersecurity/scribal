@@ -1,11 +1,11 @@
-//! `Core`: one `HTML2Text` instance's converter. Each call receives the settings dict, read once
-//! by the Python layer, and runs without the GIL unless a `tag_callback` needs it.
+//! `Core`: one `HTML2Text` instance's converter. Each call receives the settings, read once by
+//! the Python layer, and runs without the GIL unless a `tag_callback` needs it.
 
 use crate::errors::{to_py, with_hook};
 use crate::hook::{force_of, PyHook};
-use crate::settings::from_dict;
+use crate::settings::from_tuple;
 use pyo3::prelude::*;
-use pyo3::types::{PyDict, PyString};
+use pyo3::types::{PyDict, PyString, PyTuple};
 use scribal_core::{Attr, Converter, Op, TagHook};
 use std::borrow::Cow;
 
@@ -44,12 +44,12 @@ impl Core {
     fn run<T: Send>(
         &mut self,
         py: Python<'_>,
-        settings: &Bound<'_, PyDict>,
+        settings: &Bound<'_, PyTuple>,
         owner: Option<Py<PyAny>>,
         callback: Option<Py<PyAny>>,
         f: impl FnOnce(&mut Converter, Option<&mut dyn TagHook>) -> scribal_core::Result<T> + Send,
     ) -> PyResult<T> {
-        self.conv.set_settings(from_dict(settings)?);
+        self.conv.set_settings(from_tuple(settings)?);
         let mut hook = hook_of(owner, callback);
         let conv = &mut self.conv;
         let result = py.detach(|| f(conv, hook.as_mut().map(|h| h as &mut dyn TagHook)));
@@ -60,9 +60,9 @@ impl Core {
 #[pymethods]
 impl Core {
     #[new]
-    fn new(settings: &Bound<'_, PyDict>) -> PyResult<Self> {
+    fn new(settings: &Bound<'_, PyTuple>) -> PyResult<Self> {
         Ok(Core {
-            conv: Converter::new(from_dict(settings)?),
+            conv: Converter::new(from_tuple(settings)?),
         })
     }
 
@@ -71,7 +71,7 @@ impl Core {
         &mut self,
         py: Python<'_>,
         data: &Bound<'_, PyString>,
-        settings: &Bound<'_, PyDict>,
+        settings: &Bound<'_, PyTuple>,
         owner: Option<Py<PyAny>>,
         callback: Option<Py<PyAny>>,
     ) -> PyResult<()> {
@@ -83,7 +83,7 @@ impl Core {
     fn close(
         &mut self,
         py: Python<'_>,
-        settings: &Bound<'_, PyDict>,
+        settings: &Bound<'_, PyTuple>,
         owner: Option<Py<PyAny>>,
         callback: Option<Py<PyAny>>,
     ) -> PyResult<()> {
@@ -94,7 +94,7 @@ impl Core {
     fn finish(
         &mut self,
         py: Python<'_>,
-        settings: &Bound<'_, PyDict>,
+        settings: &Bound<'_, PyTuple>,
         owner: Option<Py<PyAny>>,
         callback: Option<Py<PyAny>>,
     ) -> PyResult<String> {
@@ -105,7 +105,7 @@ impl Core {
     fn finish_pieces(
         &mut self,
         py: Python<'_>,
-        settings: &Bound<'_, PyDict>,
+        settings: &Bound<'_, PyTuple>,
         owner: Option<Py<PyAny>>,
         callback: Option<Py<PyAny>>,
     ) -> PyResult<Vec<String>> {
@@ -117,7 +117,7 @@ impl Core {
         &mut self,
         py: Python<'_>,
         data: &Bound<'_, PyString>,
-        settings: &Bound<'_, PyDict>,
+        settings: &Bound<'_, PyTuple>,
         owner: Option<Py<PyAny>>,
         callback: Option<Py<PyAny>>,
     ) -> PyResult<String> {
@@ -130,9 +130,9 @@ impl Core {
         &mut self,
         py: Python<'_>,
         raw: &str,
-        settings: &Bound<'_, PyDict>,
+        settings: &Bound<'_, PyTuple>,
     ) -> PyResult<String> {
-        self.conv.set_settings(from_dict(settings)?);
+        self.conv.set_settings(from_tuple(settings)?);
         let conv = &self.conv;
         py.detach(|| conv.postprocess(raw)).map_err(to_py)
     }
@@ -172,12 +172,12 @@ impl Core {
 
     fn o(
         &mut self,
-        settings: &Bound<'_, PyDict>,
+        settings: &Bound<'_, PyTuple>,
         data: String,
         puredata: bool,
         force: u8,
     ) -> PyResult<()> {
-        self.conv.set_settings(from_dict(settings)?);
+        self.conv.set_settings(from_tuple(settings)?);
         let force = force_of(force)?;
         self.conv.apply(Op::O {
             data,
@@ -187,8 +187,8 @@ impl Core {
         Ok(())
     }
 
-    fn brk(&mut self, settings: &Bound<'_, PyDict>, kind: &str) -> PyResult<()> {
-        self.conv.set_settings(from_dict(settings)?);
+    fn brk(&mut self, settings: &Bound<'_, PyTuple>, kind: &str) -> PyResult<()> {
+        self.conv.set_settings(from_tuple(settings)?);
         let op = match kind {
             "p" => Op::P,
             "pbr" => Op::Pbr,
@@ -208,7 +208,7 @@ impl Core {
     fn tag_event(
         &mut self,
         py: Python<'_>,
-        settings: &Bound<'_, PyDict>,
+        settings: &Bound<'_, PyTuple>,
         tag: &str,
         attrs: &Bound<'_, PyAny>,
         start: bool,
@@ -227,22 +227,22 @@ impl Core {
 
     fn data_event(
         &mut self,
-        settings: &Bound<'_, PyDict>,
+        settings: &Bound<'_, PyTuple>,
         data: &str,
         entity_char: bool,
     ) -> PyResult<()> {
-        self.conv.set_settings(from_dict(settings)?);
+        self.conv.set_settings(from_tuple(settings)?);
         self.conv.data_event(data, entity_char);
         Ok(())
     }
 
-    fn charref_event(&mut self, settings: &Bound<'_, PyDict>, name: &str) -> PyResult<()> {
-        self.conv.set_settings(from_dict(settings)?);
+    fn charref_event(&mut self, settings: &Bound<'_, PyTuple>, name: &str) -> PyResult<()> {
+        self.conv.set_settings(from_tuple(settings)?);
         self.conv.charref_event(name).map_err(to_py)
     }
 
-    fn entityref_event(&mut self, settings: &Bound<'_, PyDict>, name: &str) -> PyResult<()> {
-        self.conv.set_settings(from_dict(settings)?);
+    fn entityref_event(&mut self, settings: &Bound<'_, PyTuple>, name: &str) -> PyResult<()> {
+        self.conv.set_settings(from_tuple(settings)?);
         self.conv.entityref_event(name).map_err(to_py)
     }
 }

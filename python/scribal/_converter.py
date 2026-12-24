@@ -2,12 +2,20 @@
 them once and hands them, with the input, to the Rust core."""
 
 import html.parser
+import operator
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 from . import _scribal, _settings, config
 from ._typing import OutCallback
 
-_NBSP_PLACEHOLDER = "&nbsp_place_holder;"
+_setting_values = operator.attrgetter(*_settings.NAMES)
+
+
+def _read_settings(h: "HTML2Text") -> Tuple[Any, ...]:
+    """An instance's setting values in ``NAMES`` order, then any changed entity table: what
+    the extension reads at the start of each call."""
+    return _setting_values(h) + (_settings.changed_unifiable(),)
+
 _SCRIPT_SPLIT = "</' + 'script>"
 
 
@@ -25,8 +33,8 @@ class HTML2Text(html.parser.HTMLParser):
         bodywidth: int = config.BODY_WIDTH,
     ) -> None:
         super().__init__(convert_charrefs=False)
-        for name, value in _settings.defaults().items():
-            setattr(self, name, value)
+        config.UNIFIABLE["nbsp"] = _settings.NBSP_PLACEHOLDER
+        self.__dict__.update(_settings.defaults())
         self.body_width = bodywidth
         self.baseurl = baseurl
         self.tag_callback: Any = None
@@ -34,10 +42,8 @@ class HTML2Text(html.parser.HTMLParser):
         self._own_out: Optional[OutCallback] = self.outtextf if out is None else None
         self.out: OutCallback = self._own_out if out is None else out
         self._scribal_ops: Optional[List[Tuple[Any, ...]]] = None
-        self._core = _scribal.Core(self._settings())
+        self._core = _scribal.Core(_read_settings(self))
 
-    def _settings(self) -> Dict[str, Any]:
-        return {name: getattr(self, name) for name in _settings.NAMES}
 
     def _hook(self) -> Tuple[Any, Any]:
         callback = self.tag_callback
@@ -66,31 +72,31 @@ class HTML2Text(html.parser.HTMLParser):
         if type(data) is not str:
             data = data.replace(_SCRIPT_SPLIT, "</ignore>")
         piece_mode = self._piece_mode()
-        self._core.feed(data, self._settings(), *self._hook())
+        self._core.feed(data, _read_settings(self), *self._hook())
         self._after(piece_mode)
 
     def close(self) -> None:
         piece_mode = self._piece_mode()
-        self._core.close(self._settings(), *self._hook())
+        self._core.close(_read_settings(self), *self._hook())
         self._after(piece_mode)
 
     def finish(self) -> str:
         if not self._piece_mode():
-            return self._core.finish(self._settings(), *self._hook())
-        self._deliver(self._core.finish_pieces(self._settings(), *self._hook()))
+            return self._core.finish(_read_settings(self), *self._hook())
+        self._deliver(self._core.finish_pieces(_read_settings(self), *self._hook()))
         text = "".join(self.outtextlist)
         self.outtextlist = []
         nbsp = "\xa0" if self.unicode_snob else " "
-        return text.replace(_NBSP_PLACEHOLDER, nbsp)
+        return text.replace(_settings.NBSP_PLACEHOLDER, nbsp)
 
     def handle(self, data: str) -> str:
         if type(data) is not str:
             data = data.replace(_SCRIPT_SPLIT, "</ignore>")
         if not self._piece_mode():
-            return self._core.handle(data, self._settings(), *self._hook())
+            return self._core.handle(data, _read_settings(self), *self._hook())
         self.feed(data)
         self.feed("")
-        return self._core.postprocess(self.finish(), self._settings())
+        return self._core.postprocess(self.finish(), _read_settings(self))
 
     @property
     def abbr_title(self) -> Optional[str]:
@@ -131,14 +137,14 @@ class HTML2Text(html.parser.HTMLParser):
             self._scribal_ops.append(("o", data, bool(puredata), _force_code(force)))
             return
         piece_mode = self._piece_mode()
-        self._core.o(self._settings(), data, bool(puredata), _force_code(force))
+        self._core.o(_read_settings(self), data, bool(puredata), _force_code(force))
         self._after(piece_mode)
 
     def _break(self, kind: str) -> None:
         if self._scribal_ops is not None:
             self._scribal_ops.append((kind,))
             return
-        self._core.brk(self._settings(), kind)
+        self._core.brk(_read_settings(self), kind)
 
     def p(self) -> None:
         self._break("p")
@@ -151,7 +157,7 @@ class HTML2Text(html.parser.HTMLParser):
 
     def handle_tag(self, tag: str, attrs: Dict[str, Optional[str]], start: bool) -> None:
         piece_mode = self._piece_mode()
-        self._core.tag_event(self._settings(), tag, attrs, start, *self._hook())
+        self._core.tag_event(_read_settings(self), tag, attrs, start, *self._hook())
         self._after(piece_mode)
 
     def handle_starttag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
@@ -162,24 +168,24 @@ class HTML2Text(html.parser.HTMLParser):
 
     def handle_data(self, data: str, entity_char: bool = False) -> None:
         piece_mode = self._piece_mode()
-        self._core.data_event(self._settings(), data, entity_char)
+        self._core.data_event(_read_settings(self), data, entity_char)
         self._after(piece_mode)
 
     def handle_charref(self, c: str) -> None:
         piece_mode = self._piece_mode()
-        self._core.charref_event(self._settings(), c)
+        self._core.charref_event(_read_settings(self), c)
         self._after(piece_mode)
 
     def handle_entityref(self, c: str) -> None:
         piece_mode = self._piece_mode()
-        self._core.entityref_event(self._settings(), c)
+        self._core.entityref_event(_read_settings(self), c)
         self._after(piece_mode)
 
     def charref(self, name: str) -> str:
         return _scribal.charref(name, self.unicode_snob)
 
     def entityref(self, c: str) -> str:
-        return _scribal.entityref(c, self.unicode_snob)
+        return _scribal.entityref(c, self.unicode_snob, _settings.changed_unifiable())
 
     def google_nest_count(self, style: Dict[str, str]) -> int:
         return _scribal.google_nest_count(style, self.google_list_indent)

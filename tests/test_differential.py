@@ -9,7 +9,6 @@ import random
 from typing import Any, Callable, Dict, List
 
 import pytest
-from hypothesis import HealthCheck, given, settings as hsettings, strategies as st
 
 import htmlgen
 import scribal
@@ -17,6 +16,8 @@ import scribal
 oracle = pytest.importorskip("html2text")
 if oracle.HTML2Text is scribal.HTML2Text or oracle.__version__ != (2025, 4, 15):
     pytest.skip("html2text 2025.4.15 itself is required as the oracle", allow_module_level=True)
+
+from hypothesis import HealthCheck, given, settings as hsettings, strategies as st  # noqa: E402
 
 CASES_PER_CHUNK = 500
 CHUNKS = 8

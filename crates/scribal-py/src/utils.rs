@@ -7,6 +7,7 @@ use pyo3::prelude::*;
 use pyo3::types::PyDict;
 use scribal_core::text::{css, escape, optwrap as ow, pad};
 use scribal_core::WrapSettings;
+use std::collections::HashMap;
 
 type Props = Vec<(String, String)>;
 
@@ -46,8 +47,16 @@ fn pad_tables_in_text(text: &str, right_margin: usize) -> PyResult<String> {
 }
 
 #[pyfunction]
-fn skipwrap(para: &str, wrap_links: bool, wrap_list_items: bool, wrap_tables: bool) -> bool {
-    ow::skipwrap(para, wrap_links, wrap_list_items, wrap_tables)
+fn skipwrap(
+    para: &str,
+    wrap_links: bool,
+    wrap_list_items: bool,
+    wrap_tables: bool,
+) -> PyResult<bool> {
+    if para.is_empty() {
+        return Err(PyIndexError::new_err("string index out of range"));
+    }
+    Ok(ow::skipwrap(para, wrap_links, wrap_list_items, wrap_tables))
 }
 
 #[pyfunction]
@@ -147,8 +156,8 @@ fn charref(name: &str, unicode_snob: bool) -> String {
 }
 
 #[pyfunction]
-fn entityref(name: &str, unicode_snob: bool) -> String {
-    scribal_core::writer::entityref_text(name, unicode_snob)
+fn entityref(name: &str, unicode_snob: bool, custom: Option<HashMap<String, String>>) -> String {
+    scribal_core::writer::entityref_text(name, unicode_snob, custom.as_ref())
 }
 
 #[pyfunction]

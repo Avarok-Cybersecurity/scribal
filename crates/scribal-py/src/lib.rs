@@ -13,6 +13,7 @@ use pyo3::prelude::*;
 #[pymodule]
 fn _scribal(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<convert::Core>()?;
+    m.add("SETTING_NAMES", settings::NAMES.to_vec())?;
     utils::register(m)?;
     Ok(())
 }

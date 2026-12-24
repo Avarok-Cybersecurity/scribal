@@ -79,7 +79,7 @@ impl Sink for Events<'_, '_> {
         Ok(())
     }
     fn entityref(&mut self, name: &str) -> Result<()> {
-        let text = writer::entityref_text(name, self.w.s.unicode_snob);
+        let text = writer::entityref_text(name, self.w.s.unicode_snob, self.w.s.unifiable.as_ref());
         self.w.handle_data(&text, true);
         Ok(())
     }

@@ -5,6 +5,7 @@ use crate::text::chars::{is_space, strip};
 use crate::text::css::dumb_css_parser;
 use crate::text::entities::{html5, parse_num};
 use crate::text::escape::escape_md_section;
+use std::collections::HashMap;
 
 /// The names `unifiable` knows, for listing the table.
 pub const UNIFIABLE_NAMES: [&str; 38] = [
@@ -116,15 +117,26 @@ pub fn charref(name: &str, unicode_snob: bool) -> String {
         .to_string()
 }
 
-/// `HTML2Text.entityref(name)`.
-pub fn entityref(name: &str, unicode_snob: bool) -> String {
+/// `HTML2Text.entityref(name)`. `custom` is a changed `config.UNIFIABLE`, used in place of
+/// the stock table when given.
+pub fn entityref(
+    name: &str,
+    unicode_snob: bool,
+    custom: Option<&HashMap<String, String>>,
+) -> String {
+    if !unicode_snob {
+        if let Some(table) = custom {
+            if let Some(s) = table.get(name) {
+                return s.clone();
+            }
+        } else if name != "nbsp" {
+            if let Some(s) = unifiable(name) {
+                return s.to_owned();
+            }
+        }
+    }
     if name == "nbsp" {
         return NBSP_PLACEHOLDER.to_owned();
-    }
-    if !unicode_snob {
-        if let Some(s) = unifiable(name) {
-            return s.to_owned();
-        }
     }
     match html5(&format!("{name};")) {
         Some(v) => v.to_owned(),

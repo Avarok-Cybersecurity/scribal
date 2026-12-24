@@ -43,6 +43,7 @@ pub fn defaults() -> Settings {
         bypass_tables: false,
         ignore_tables: false,
         skip_internal_links: true,
+        unifiable: None,
     }
 }
 

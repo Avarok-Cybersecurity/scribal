@@ -2,6 +2,8 @@
 //! per call; the defaults live in one table on the Python side (`scribal/_settings.py`), so this
 //! struct has no `Default`: every value is supplied explicitly.
 
+use std::collections::HashMap;
+
 /// Every setting that changes the writer's or the wrapper's output.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Settings {
@@ -41,6 +43,9 @@ pub struct Settings {
     pub bypass_tables: bool,
     pub ignore_tables: bool,
     pub skip_internal_links: bool,
+    /// `config.UNIFIABLE` when the caller changed it from the stock table (`None` otherwise):
+    /// named entities are looked up in it at conversion time, as html2text does.
+    pub unifiable: Option<HashMap<String, String>>,
 }
 
 /// The subset of settings the wrapping pass reads.
