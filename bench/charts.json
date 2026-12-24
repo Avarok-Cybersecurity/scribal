@@ -1,0 +1,27 @@
+{
+  "name": "scribal",
+  "inputs": [
+    "bench/results/2026-12-24-apple-m3-max.jsonl"
+  ],
+  "docs": ["docs/design/05-bench.md"],
+  "singleThread": [
+    "wikipedia",
+    "text",
+    "fragments",
+    "refs"
+  ],
+  "headline": {
+    "workload": "wikipedia",
+    "threads": [
+      1,
+      4,
+      16
+    ]
+  },
+  "series": [
+    "scribal",
+    "html2text",
+    "markdownify",
+    "html-to-markdown"
+  ]
+}
