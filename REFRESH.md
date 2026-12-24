@@ -54,9 +54,20 @@ contrastTable: 140 rows, 0 failing, assertContrast ok; accent minimum light 5.49
 | Phase | Gate | State | Evidence |
 |---|---|---|---|
 | 0 | mechanism + small API | green | this file |
-| 1 | licence verdict; spec before code | in progress | spec agent running |
+| 1 | licence verdict; spec before code | green | spec PR #1 merged (25d6514) before any code; 3,731 golden + 70 CLI cases, 196-test upstream suite located |
 | 2 | name free; contrast passes | green | above; assets/ |
+| 3 | design written before code | green | docs/DESIGN.md, docs/design/03-speed.md (implementer's first input) |
+| 4-5 | TDD build; fidelity | green | golden 3,731/3,731, CLI 70/70, 3,824 pytest, 35 Rust tests, upstream suite 196 passed (re-run by me on a fresh wheel); differential 24,000 docs + 433,920 exhaustive short sequences, 0 differences; one fuzz mismatch fixed in 79836ec |
+| 6 | beat target 1T and MT, same output | green | wikipedia 15.81x (1T), 51.05x (4T), 117.50x (16T) vs html2text 2025.4.15; bench/results/2026-12-24-apple-m3-max.jsonl; equality checked before timing |
+| 7 | repo filled out | in progress | README, community files, release.yml, site (115 site tests, build ok) |
 
 ## Roles
 - Spec agent: separate Opus agent (dirty side). Disclosed in docs/spec/SOURCES.md: early uncaught tracebacks printed a few html2text source lines to the spec agent's terminal; the spec uses only exception types and messages, and the harness was changed to print only those. The implementer never saw them.
 - Implementer: software-refresher (clean side).
+
+## Negative controls
+16 recorded in docs/design/04-proof.md plus the pre-in-quoted-list regression (79836ec).
+
+## Release route
+PyPI trusted publishing via release.yml (environment `pypi`, v* tags). A brand-new PyPI project
+needs a pending publisher, which only the owner can add (registries.md): owner launch list.

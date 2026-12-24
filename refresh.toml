@@ -51,7 +51,7 @@ key = "contender"
 where = { workload = "wikipedia", threads = 1 }
 metric = "MBps"
 title = "Convert 4 Wikipedia articles, 1 thread"
-caption = "Median of {runs} runs on an {cpu}. Raw data is committed; the chart is generated from it."
+caption = "Median of {runs} runs on an {machine}, Python {python}. Raw data is committed; the chart is generated from it."
 unit = "MB of HTML per second, higher is better"
 rows = [
   { match = "scribal", label = "scribal 0.1.0", ours = true },
