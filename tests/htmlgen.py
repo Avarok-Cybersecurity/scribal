@@ -8,6 +8,7 @@ TAGS = [
     "pre", "blockquote", "q", "sup", "sub", "abbr", "acronym", "a", "img", "br", "hr", "h1", "h2",
     "h3", "h6", "ul", "ol", "li", "dl", "dt", "dd", "table", "thead", "tbody", "tr", "td", "th",
     "caption", "style", "script", "head", "title", "body", "font", "center", "section", "x",
+    "textarea", "xmp", "iframe", "noembed", "noframes",
 ]
 VOID = {"br", "hr", "img"}
 WORDS = [
@@ -18,7 +19,14 @@ WORDS = [
 # Markup that real documents carry around the elements.
 EXTRAS = ["<!-- c -->", "<!DOCTYPE html>", "<![CDATA[x]]>", "<?php x ?>", "<BR/>", "<P>", "</P>",
           "<B>Up</B>", "<br/>", "<hr />", "<meta charset=utf-8>", "<!--x", "<a href=\"http://e.com/?a=1&amp;b=2\">q</a>",
-          "<img src='q.png' alt='a &amp; b'>", "&nbsp;&nbsp;", "\r\n", "</' + 'script>"]
+          "<img src='q.png' alt='a &amp; b'>", "&nbsp;&nbsp;", "\r\n", "</' + 'script>",
+          # Markup the CPython html.parser revisions read differently.
+          "<![if x]>", "<![CDATA[a] ]>b]]>", "<!-->", "<!--->", "<!--x--!>", "--!>", "<plaintext>",
+          "<a href='x&ampy=1'>q</a>", "<a href='&notit; &amp=1'>q</a>", "<a b= 'x>", "&#12a;",
+          "<a href=\"x\",b>q</a>", "<p\tclass=b\x0b>", "</p\x0c>", "<title>t &copy x</title>"]
+# What a document may end with: markup or a reference the input stops inside.
+TAILS = ["<!--x", "<!--x--", "</", "<a", "</b", "<a href='x", "&#65", "&#x4", "&amp", "&",
+         "<![CDATA[x", "<!DOCTYPE", "<?p", "<", "&#x1F600", "&#1a"]
 ENTITIES = ["&amp;", "&lt;", "&gt;", "&nbsp;", "&copy;", "&eacute;", "&mdash;", "&#233;", "&#x41;",
             "&#128;", "&#0;", "&bogus;", "&rsquo;", "&lrm;", "&amp", "&#65", "&"]
 ATTRS = {
@@ -89,6 +97,8 @@ def document(rng: random.Random) -> str:
     parts = [node(rng, rng.randint(1, 7 if long_doc else 5)) for _ in range(count)]
     if rng.random() < 0.1:
         parts.insert(0, GDOC_STYLE)
+    if rng.random() < 0.05:
+        parts.append(rng.choice(TAILS))
     return "".join(parts)
 
 

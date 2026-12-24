@@ -58,3 +58,5 @@ scribal equivalent of each. The summary and the migration note are in [COMPAT.md
 | `__doc__` | same | |
 | `__version__` | differs | `(0, 1, 0)`, scribal's version, not `(2025, 4, 15)` |
 | `__version_tuple__` | differs | as `__version__` |
+| `_parser_revision` | added | the CPython `html.parser` revision reproduced on this interpreter, e.g. `"3.13.15"` on CPython 3.13.18 (see [COMPAT.md](../COMPAT.md#the-interpreters-htmlparser)) |
+| `_parser_revision_checked` | added | `True` when this CPython release was checked against the revision table; `False` for a newer release, which gets the last known revision of its line |

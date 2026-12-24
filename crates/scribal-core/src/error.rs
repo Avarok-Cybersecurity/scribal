@@ -8,6 +8,7 @@ pub enum ErrorKind {
     Value,
     Index,
     Assertion,
+    NotImplemented,
     ZeroDivision,
     /// The embedding's tag hook failed; the embedding holds the real error.
     Hook,
@@ -58,8 +59,10 @@ pub fn py_repr(s: &str) -> String {
                 out.push('\\');
                 out.push(c);
             }
-            c if (c as u32) < 0x20 || c == '\x7f' => out.push_str(&format!("\\x{:02x}", c as u32)),
-            c => out.push(c),
+            c if crate::text::chars::is_printable(c) => out.push(c),
+            c if (c as u32) <= 0xff => out.push_str(&format!("\\x{:02x}", c as u32)),
+            c if (c as u32) <= 0xffff => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push_str(&format!("\\U{:08x}", c as u32)),
         }
     }
     out.push(quote);

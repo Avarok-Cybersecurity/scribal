@@ -1,5 +1,6 @@
-//! scribal-core: an HTML tokenizer (a port of CPython 3.13.3's `html.parser`) and a writer
-//! that renders Markdown-structured text with the output of html2text 2025.4.15. Pure: no I/O.
+//! scribal-core: an HTML tokenizer (a port of CPython's `html.parser`, in each revision CPython
+//! shipped) and a writer that renders Markdown-structured text with the output of html2text
+//! 2025.4.15. Pure: no I/O.
 #![forbid(unsafe_code)]
 
 pub mod error;
@@ -10,7 +11,7 @@ pub mod writer;
 
 pub use error::{Error, ErrorKind, Result};
 pub use settings::{Settings, WrapSettings};
-pub use tokenizer::Attr;
+pub use tokenizer::{Attr, Revision};
 pub use writer::{Force, State};
 
 use tokenizer::{Sink, Tokenizer};
@@ -74,7 +75,7 @@ impl Sink for Events<'_, '_> {
         Ok(())
     }
     fn charref(&mut self, name: &str) -> Result<()> {
-        let text = writer::charref_text(name, self.w.s.unicode_snob);
+        let text = writer::charref_text(name, self.w.s.unicode_snob)?;
         self.w.handle_data(&text, true);
         Ok(())
     }
@@ -87,14 +88,17 @@ impl Sink for Events<'_, '_> {
 
 /// One `HTML2Text` instance's tokenizer and renderer state.
 pub struct Converter {
+    revision: Revision,
     tok: Tokenizer,
     w: Writer,
 }
 
 impl Converter {
-    pub fn new(settings: Settings) -> Self {
+    /// A converter reproducing html2text on a CPython whose `html.parser` is `revision`.
+    pub fn new(settings: Settings, revision: Revision) -> Self {
         Converter {
-            tok: Tokenizer::new(),
+            revision,
+            tok: Tokenizer::new(revision),
             w: Writer::new(settings),
         }
     }
@@ -164,7 +168,7 @@ impl Converter {
 
     /// `HTMLParser.reset`: drop buffered input and leave CDATA mode; rendering state stays.
     pub fn reset_parser(&mut self) {
-        self.tok = Tokenizer::new();
+        self.tok = Tokenizer::new(self.revision);
     }
 
     /// Record output piece boundaries (for an `out` callback).

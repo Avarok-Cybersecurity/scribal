@@ -13,6 +13,7 @@ import pytest
 
 import htmlgen
 import scribal
+from probes import PROBES
 
 oracle = pytest.importorskip("html2text")
 if oracle.HTML2Text is scribal.HTML2Text or oracle.__version__ != (2025, 4, 15):
@@ -24,6 +25,8 @@ CHUNKS = 8
 # The number of seeded documents compared; 4,000 keeps CI quick, and a larger budget
 # (SCRIBAL_DIFF_CASES=20000) is a deeper search for new differences.
 CASES_PER_CHUNK = int(os.environ.get("SCRIBAL_DIFF_CASES", "4000")) // CHUNKS
+# The first seed; 0 replays the CI corpus, another value (SCRIBAL_DIFF_SEED) searches afresh.
+FIRST_SEED = int(os.environ.get("SCRIBAL_DIFF_SEED", "0"))
 
 
 def convert(module: Any, html: str, chosen: Dict[str, Any], width: int) -> str:
@@ -41,8 +44,11 @@ def pieces(module: Any, html: str, chosen: Dict[str, Any], width: int) -> List[s
     h = module.HTML2Text(out=out.append, bodywidth=width)
     for name, value in chosen.items():
         setattr(h, name, value)
-    h.feed(html)
-    h.finish()
+    try:
+        h.feed(html)
+        h.finish()
+    except Exception as e:
+        out.append(f"!!{type(e).__name__}: {e}")
     return out
 
 
@@ -54,7 +60,8 @@ def assert_same(fn: Callable[..., Any], html: str, chosen: Dict[str, Any], width
 
 @pytest.mark.parametrize("chunk", range(CHUNKS))
 def test_random_documents_match(chunk: int) -> None:
-    for seed in range(chunk * CASES_PER_CHUNK, (chunk + 1) * CASES_PER_CHUNK):
+    start = FIRST_SEED + chunk * CASES_PER_CHUNK
+    for seed in range(start, start + CASES_PER_CHUNK):
         rng = random.Random(seed)
         html, chosen, width = htmlgen.document(rng), htmlgen.settings(rng), htmlgen.width(rng)
         assert_same(convert, html, chosen, width)
@@ -65,6 +72,32 @@ def test_out_callback_pieces_match() -> None:
         rng = random.Random(10_000 + seed)
         html, chosen, width = htmlgen.document(rng), htmlgen.settings(rng), htmlgen.width(rng)
         assert_same(pieces, html, chosen, width)
+
+
+def chunked(module: Any, html: str, cuts: List[int], width: int) -> str:
+    h = module.HTML2Text(bodywidth=width)
+    bounds = [0, *cuts, len(html)]
+    try:
+        for a, b in zip(bounds, bounds[1:]):
+            h.feed(html[a:b])
+        return h.finish()
+    except Exception as e:
+        return f"!!{type(e).__name__}: {e}"
+
+
+def test_chunked_feeding_matches() -> None:
+    for seed in range(400):
+        rng = random.Random(20_000 + seed)
+        html, width = htmlgen.document(rng), htmlgen.width(rng)
+        cuts = sorted(rng.randrange(len(html) + 1) for _ in range(rng.randint(1, 8)))
+        assert chunked(scribal, html, cuts, width) == chunked(oracle, html, cuts, width), (
+            f"html={html!r} cuts={cuts}"
+        )
+
+
+@pytest.mark.parametrize("html", PROBES)
+def test_parser_revision_probes_match(html: str) -> None:
+    assert_same(convert, html, {}, 78)
 
 
 def test_reused_instance_matches() -> None:

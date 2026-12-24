@@ -5,7 +5,7 @@ import html.parser
 import operator
 from typing import Any, Dict, List, Optional, Tuple, Union
 
-from . import _scribal, _settings, config
+from . import _parser, _scribal, _settings, config
 from ._typing import OutCallback
 
 _setting_values = operator.attrgetter(*_settings.NAMES)
@@ -42,7 +42,7 @@ class HTML2Text(html.parser.HTMLParser):
         self._own_out: Optional[OutCallback] = self.outtextf if out is None else None
         self.out: OutCallback = self._own_out if out is None else out
         self._scribal_ops: Optional[List[Tuple[Any, ...]]] = None
-        self._core = _scribal.Core(_read_settings(self))
+        self._core = _scribal.Core(_read_settings(self), _parser.REVISION)
 
 
     def _hook(self) -> Tuple[Any, Any]:

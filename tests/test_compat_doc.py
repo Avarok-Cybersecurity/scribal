@@ -10,7 +10,7 @@ import scribal
 from scribal import _cli_options, _settings, config, utils
 
 COMPAT = Path(__file__).resolve().parent.parent / "docs" / "compat"
-SCRIBAL_ONLY = {"_cli_options", "_converter", "_scribal", "_settings"}
+SCRIBAL_ONLY = {"_cli_options", "_converter", "_parser", "_scribal", "_settings"}
 
 
 def missing(page: str, names: Iterable[str]) -> list:

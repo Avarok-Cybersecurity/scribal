@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 import scribal
+from scribal import _parser
 
 SPEC = Path(__file__).resolve().parent.parent / "docs" / "spec"
 
@@ -29,6 +30,16 @@ CLI = _jsonl("cli.jsonl")
 RUN_AS_HTML2TEXT = "import sys; sys.argv[0] = 'html2text'; from scribal.cli import main; main()"
 
 
+# The library cases were recorded with html2text on CPython 3.13.3, so they are replayed with
+# that interpreter's html.parser revision whichever interpreter runs them.
+GOLDEN_REVISION = _parser.revision_for((3, 13, 3))[0]
+
+
+@pytest.fixture
+def golden_parser(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(_parser, "REVISION", GOLDEN_REVISION)
+
+
 def convert(case: dict) -> str:
     kwargs = {"baseurl": case["baseurl"]}
     if case["bodywidth"] is not None:
@@ -40,7 +51,7 @@ def convert(case: dict) -> str:
 
 
 @pytest.mark.parametrize("case", GOLDEN, ids=[f"{i + 1}-{c['tag']}" for i, c in enumerate(GOLDEN)])
-def test_golden(case: dict) -> None:
+def test_golden(case: dict, golden_parser: None) -> None:
     if case.get("error"):
         with pytest.raises(getattr(builtins, case["error"])):
             convert(case)

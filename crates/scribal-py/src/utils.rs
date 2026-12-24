@@ -151,8 +151,8 @@ fn google_nest_count(style: &Bound<'_, PyDict>, indent: i64) -> PyResult<i64> {
 }
 
 #[pyfunction]
-fn charref(name: &str, unicode_snob: bool) -> String {
-    scribal_core::writer::charref_text(name, unicode_snob)
+fn charref(name: &str, unicode_snob: bool) -> PyResult<String> {
+    scribal_core::writer::charref_text(name, unicode_snob).map_err(to_py)
 }
 
 #[pyfunction]

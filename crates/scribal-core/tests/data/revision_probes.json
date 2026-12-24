@@ -1,0 +1,2292 @@
+{
+ "3.9.2": {
+  "recorded_with": "CPython 3.9.23",
+  "cases": [
+   {
+    "html": "&#12abc",
+    "out": "&#12abc\n\n"
+   },
+   {
+    "html": "x &#x1F600",
+    "out": "x &#x1F600\n\n"
+   },
+   {
+    "html": "&#12",
+    "out": "&#12\n\n"
+   },
+   {
+    "html": "a &abc",
+    "out": "a &abc\n\n"
+   },
+   {
+    "html": "a &amp",
+    "out": "a &amp\n\n"
+   },
+   {
+    "html": "&#x",
+    "out": "&#x\n\n"
+   },
+   {
+    "html": "&#xg z",
+    "out": "&#xg z\n\n"
+   },
+   {
+    "html": "<![foo bar]>",
+    "out": "!!NotImplementedError: subclasses of ParserBase must override error()"
+   },
+   {
+    "html": "<![if x]>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "a<!--b",
+    "out": "a<!--b\n\n"
+   },
+   {
+    "html": "<title>a&amp;b</title>c",
+    "out": "a&bc\n\n"
+   },
+   {
+    "html": "<plaintext><b>x",
+    "out": "**x\n\n"
+   },
+   {
+    "html": "<xmp><b>x</b></xmp>y",
+    "out": "**x** y\n\n"
+   },
+   {
+    "html": "<a href='x&ampy=1'>t</a>",
+    "out": "[t](x&y=1)\n\n"
+   },
+   {
+    "html": "&#99999999999999",
+    "out": "&#99999999999999\n\n"
+   },
+   {
+    "html": "<a href=\"x\",b>t</a>",
+    "out": "[t](x)\n\n"
+   },
+   {
+    "html": "<a href=x ,b>t</a>",
+    "out": "[t](x)\n\n"
+   },
+   {
+    "html": "<!-->x-->y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<!--->x-->y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "a<!--x--!>b",
+    "out": "a<!--x--!>b\n\n"
+   },
+   {
+    "html": "a<!--x--!b-->c",
+    "out": "ac\n\n"
+   },
+   {
+    "html": "<a b= 'x>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a b='x>y",
+    "out": "<a b='x>y\n\n"
+   },
+   {
+    "html": "<a b ='x>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a b==c>t</a>",
+    "out": "t\n\n"
+   },
+   {
+    "html": "x</",
+    "out": "x</\n\n"
+   },
+   {
+    "html": "x</a",
+    "out": "x</a\n\n"
+   },
+   {
+    "html": "x<a",
+    "out": "x<a\n\n"
+   },
+   {
+    "html": "x<!",
+    "out": "x<!\n\n"
+   },
+   {
+    "html": "x<?p",
+    "out": "x<?p\n\n"
+   },
+   {
+    "html": "x<![CDATA[y",
+    "out": "x<![CDATA[y\n\n"
+   },
+   {
+    "html": "<![CDATA[a]]>b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<![CDATA[a] ]>b]]>c",
+    "out": "b]]>c\n\n"
+   },
+   {
+    "html": "<script>a</script x>b",
+    "out": "\n"
+   },
+   {
+    "html": "<script>a</scriptx>b",
+    "out": "\n"
+   },
+   {
+    "html": "<SCRIPT>a</sCrIpT >b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<textarea>a&amp;<b>c</textarea>d",
+    "out": "a&**c d\n\n"
+   },
+   {
+    "html": "<title>x &copy y</title>z",
+    "out": "x (C) yz\n\n"
+   },
+   {
+    "html": "<iframe><b>x</b></iframe>y",
+    "out": "**x** y\n\n"
+   },
+   {
+    "html": "<noembed>a</noembed>",
+    "out": "a\n\n"
+   },
+   {
+    "html": "a\u0000b<a\u0000b>c</a\u0000b>",
+    "out": "a\u0000b<a\u0000b>c\n\n"
+   },
+   {
+    "html": "<a\tb=c\u000bd>x</a>",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<p class=x>y</p>",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a href='&notit;'>x</a>",
+    "out": "[x](¬it;)\n\n"
+   },
+   {
+    "html": "<a href='&amp=1'>x</a>",
+    "out": "[x](&=1)\n\n"
+   },
+   {
+    "html": "<a href='&#65='>x</a>",
+    "out": "[x](A=)\n\n"
+   },
+   {
+    "html": "</ a>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "</>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "</1>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<!DOCTYPE",
+    "out": "<!DOCTYPE\n\n"
+   },
+   {
+    "html": "&#",
+    "out": "&#\n\n"
+   },
+   {
+    "html": "&#x41",
+    "out": "&#x41\n\n"
+   },
+   {
+    "html": "&copy",
+    "out": "&copy\n\n"
+   },
+   {
+    "html": "&#&#;<a",
+    "out": "&#&#;<a\n\n"
+   },
+   {
+    "html": "<p>&#12a; rest <b>bold</b></p>",
+    "out": "&#12a; rest **bold**\n\n"
+   },
+   {
+    "html": "<p>&#1a ​ rest</p>",
+    "out": "&#1a ​ rest</p>\n\n"
+   }
+  ]
+ },
+ "3.10.0": {
+  "recorded_with": "CPython 3.13.3",
+  "cases": [
+   {
+    "html": "&#12abc",
+    "out": "&#12abc\n\n"
+   },
+   {
+    "html": "x &#x1F600",
+    "out": "x &#x1F600\n\n"
+   },
+   {
+    "html": "&#12",
+    "out": "&#12\n\n"
+   },
+   {
+    "html": "a &abc",
+    "out": "a &abc\n\n"
+   },
+   {
+    "html": "a &amp",
+    "out": "a &amp\n\n"
+   },
+   {
+    "html": "&#x",
+    "out": "&#x\n\n"
+   },
+   {
+    "html": "&#xg z",
+    "out": "&#xg z\n\n"
+   },
+   {
+    "html": "<![foo bar]>",
+    "out": "!!AssertionError: unknown status keyword 'foo ' in marked section"
+   },
+   {
+    "html": "<![if x]>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "a<!--b",
+    "out": "a<!--b\n\n"
+   },
+   {
+    "html": "<title>a&amp;b</title>c",
+    "out": "a&bc\n\n"
+   },
+   {
+    "html": "<plaintext><b>x",
+    "out": "**x\n\n"
+   },
+   {
+    "html": "<xmp><b>x</b></xmp>y",
+    "out": "**x** y\n\n"
+   },
+   {
+    "html": "<a href='x&ampy=1'>t</a>",
+    "out": "[t](x&y=1)\n\n"
+   },
+   {
+    "html": "&#99999999999999",
+    "out": "&#99999999999999\n\n"
+   },
+   {
+    "html": "<a href=\"x\",b>t</a>",
+    "out": "[t](x)\n\n"
+   },
+   {
+    "html": "<a href=x ,b>t</a>",
+    "out": "[t](x)\n\n"
+   },
+   {
+    "html": "<!-->x-->y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<!--->x-->y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "a<!--x--!>b",
+    "out": "a<!--x--!>b\n\n"
+   },
+   {
+    "html": "a<!--x--!b-->c",
+    "out": "ac\n\n"
+   },
+   {
+    "html": "<a b= 'x>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a b='x>y",
+    "out": "<a b='x>y\n\n"
+   },
+   {
+    "html": "<a b ='x>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a b==c>t</a>",
+    "out": "t\n\n"
+   },
+   {
+    "html": "x</",
+    "out": "x</\n\n"
+   },
+   {
+    "html": "x</a",
+    "out": "x</a\n\n"
+   },
+   {
+    "html": "x<a",
+    "out": "x<a\n\n"
+   },
+   {
+    "html": "x<!",
+    "out": "x<!\n\n"
+   },
+   {
+    "html": "x<?p",
+    "out": "x<?p\n\n"
+   },
+   {
+    "html": "x<![CDATA[y",
+    "out": "x<![CDATA[y\n\n"
+   },
+   {
+    "html": "<![CDATA[a]]>b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<![CDATA[a] ]>b]]>c",
+    "out": "b]]>c\n\n"
+   },
+   {
+    "html": "<script>a</script x>b",
+    "out": "\n"
+   },
+   {
+    "html": "<script>a</scriptx>b",
+    "out": "\n"
+   },
+   {
+    "html": "<SCRIPT>a</sCrIpT >b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<textarea>a&amp;<b>c</textarea>d",
+    "out": "a&**c d\n\n"
+   },
+   {
+    "html": "<title>x &copy y</title>z",
+    "out": "x (C) yz\n\n"
+   },
+   {
+    "html": "<iframe><b>x</b></iframe>y",
+    "out": "**x** y\n\n"
+   },
+   {
+    "html": "<noembed>a</noembed>",
+    "out": "a\n\n"
+   },
+   {
+    "html": "a\u0000b<a\u0000b>c</a\u0000b>",
+    "out": "a\u0000b<a\u0000b>c\n\n"
+   },
+   {
+    "html": "<a\tb=c\u000bd>x</a>",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<p class=x>y</p>",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a href='&notit;'>x</a>",
+    "out": "[x](¬it;)\n\n"
+   },
+   {
+    "html": "<a href='&amp=1'>x</a>",
+    "out": "[x](&=1)\n\n"
+   },
+   {
+    "html": "<a href='&#65='>x</a>",
+    "out": "[x](A=)\n\n"
+   },
+   {
+    "html": "</ a>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "</>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "</1>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<!DOCTYPE",
+    "out": "<!DOCTYPE\n\n"
+   },
+   {
+    "html": "&#",
+    "out": "&#\n\n"
+   },
+   {
+    "html": "&#x41",
+    "out": "&#x41\n\n"
+   },
+   {
+    "html": "&copy",
+    "out": "&copy\n\n"
+   },
+   {
+    "html": "&#&#;<a",
+    "out": "&#&#;<a\n\n"
+   },
+   {
+    "html": "<p>&#12a; rest <b>bold</b></p>",
+    "out": "&#12a; rest **bold**\n\n"
+   },
+   {
+    "html": "<p>&#1a ​ rest</p>",
+    "out": "&#1a ​ rest</p>\n\n"
+   }
+  ]
+ },
+ "3.10.19": {
+  "recorded_with": "CPython 3.10.19",
+  "cases": [
+   {
+    "html": "&#12abc",
+    "out": "&#12abc\n\n"
+   },
+   {
+    "html": "x &#x1F600",
+    "out": "x &#x1F600\n\n"
+   },
+   {
+    "html": "&#12",
+    "out": "&#12\n\n"
+   },
+   {
+    "html": "a &abc",
+    "out": "a &abc\n\n"
+   },
+   {
+    "html": "a &amp",
+    "out": "a &amp\n\n"
+   },
+   {
+    "html": "&#x",
+    "out": "&#x\n\n"
+   },
+   {
+    "html": "&#xg z",
+    "out": "&#xg z\n\n"
+   },
+   {
+    "html": "<![foo bar]>",
+    "out": "\n\n"
+   },
+   {
+    "html": "<![if x]>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "a<!--b",
+    "out": "a\n\n"
+   },
+   {
+    "html": "<title>a&amp;b</title>c",
+    "out": "a&bc\n\n"
+   },
+   {
+    "html": "<plaintext><b>x",
+    "out": "**x\n\n"
+   },
+   {
+    "html": "<xmp><b>x</b></xmp>y",
+    "out": "**x** y\n\n"
+   },
+   {
+    "html": "<a href='x&ampy=1'>t</a>",
+    "out": "[t](x&y=1)\n\n"
+   },
+   {
+    "html": "&#99999999999999",
+    "out": "&#99999999999999\n\n"
+   },
+   {
+    "html": "<a href=\"x\",b>t</a>",
+    "out": "[t](x)\n\n"
+   },
+   {
+    "html": "<a href=x ,b>t</a>",
+    "out": "[t](x)\n\n"
+   },
+   {
+    "html": "<!-->x-->y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<!--->x-->y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "a<!--x--!>b",
+    "out": "ab\n\n"
+   },
+   {
+    "html": "a<!--x--!b-->c",
+    "out": "ac\n\n"
+   },
+   {
+    "html": "<a b= 'x>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a b='x>y",
+    "out": "\n\n"
+   },
+   {
+    "html": "<a b ='x>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a b==c>t</a>",
+    "out": "t\n\n"
+   },
+   {
+    "html": "x</",
+    "out": "x</\n\n"
+   },
+   {
+    "html": "x</a",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<a",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<!",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<?p",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<![CDATA[y",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<![CDATA[a]]>b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<![CDATA[a] ]>b]]>c",
+    "out": "c\n\n"
+   },
+   {
+    "html": "<script>a</script x>b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<script>a</scriptx>b",
+    "out": "\n"
+   },
+   {
+    "html": "<SCRIPT>a</sCrIpT >b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<textarea>a&amp;<b>c</textarea>d",
+    "out": "a&<b>cd\n\n"
+   },
+   {
+    "html": "<title>x &copy y</title>z",
+    "out": "x (C) yz\n\n"
+   },
+   {
+    "html": "<iframe><b>x</b></iframe>y",
+    "out": "**x** y\n\n"
+   },
+   {
+    "html": "<noembed>a</noembed>",
+    "out": "a\n\n"
+   },
+   {
+    "html": "a\u0000b<a\u0000b>c</a\u0000b>",
+    "out": "a\u0000bc\n\n"
+   },
+   {
+    "html": "<a\tb=c\u000bd>x</a>",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<p class=x>y</p>",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a href='&notit;'>x</a>",
+    "out": "[x](¬it;)\n\n"
+   },
+   {
+    "html": "<a href='&amp=1'>x</a>",
+    "out": "[x](&=1)\n\n"
+   },
+   {
+    "html": "<a href='&#65='>x</a>",
+    "out": "[x](A=)\n\n"
+   },
+   {
+    "html": "</ a>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "</>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "</1>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<!DOCTYPE",
+    "out": "\n\n"
+   },
+   {
+    "html": "&#",
+    "out": "&#\n\n"
+   },
+   {
+    "html": "&#x41",
+    "out": "&#x41\n\n"
+   },
+   {
+    "html": "&copy",
+    "out": "&copy\n\n"
+   },
+   {
+    "html": "&#&#;<a",
+    "out": "&#&#;\n\n"
+   },
+   {
+    "html": "<p>&#12a; rest <b>bold</b></p>",
+    "out": "&#12a; rest **bold**\n\n"
+   },
+   {
+    "html": "<p>&#1a ​ rest</p>",
+    "out": "&#1a ​ rest</p>\n\n"
+   }
+  ]
+ },
+ "3.10.20": {
+  "recorded_with": "CPython 3.10.20",
+  "cases": [
+   {
+    "html": "&#12abc",
+    "out": "&#12abc\n\n"
+   },
+   {
+    "html": "x &#x1F600",
+    "out": "x &#x1F600\n\n"
+   },
+   {
+    "html": "&#12",
+    "out": "&#12\n\n"
+   },
+   {
+    "html": "a &abc",
+    "out": "a &abc\n\n"
+   },
+   {
+    "html": "a &amp",
+    "out": "a &amp\n\n"
+   },
+   {
+    "html": "&#x",
+    "out": "&#x\n\n"
+   },
+   {
+    "html": "&#xg z",
+    "out": "&#xg z\n\n"
+   },
+   {
+    "html": "<![foo bar]>",
+    "out": "\n\n"
+   },
+   {
+    "html": "<![if x]>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "a<!--b",
+    "out": "a\n\n"
+   },
+   {
+    "html": "<title>a&amp;b</title>c",
+    "out": "a&bc\n\n"
+   },
+   {
+    "html": "<plaintext><b>x",
+    "out": "<b>x\n\n"
+   },
+   {
+    "html": "<xmp><b>x</b></xmp>y",
+    "out": "<b>x</b>y\n\n"
+   },
+   {
+    "html": "<a href='x&ampy=1'>t</a>",
+    "out": "[t](x&y=1)\n\n"
+   },
+   {
+    "html": "&#99999999999999",
+    "out": "&#99999999999999\n\n"
+   },
+   {
+    "html": "<a href=\"x\",b>t</a>",
+    "out": "[t](x)\n\n"
+   },
+   {
+    "html": "<a href=x ,b>t</a>",
+    "out": "[t](x)\n\n"
+   },
+   {
+    "html": "<!-->x-->y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<!--->x-->y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "a<!--x--!>b",
+    "out": "ab\n\n"
+   },
+   {
+    "html": "a<!--x--!b-->c",
+    "out": "ac\n\n"
+   },
+   {
+    "html": "<a b= 'x>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a b='x>y",
+    "out": "\n\n"
+   },
+   {
+    "html": "<a b ='x>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a b==c>t</a>",
+    "out": "t\n\n"
+   },
+   {
+    "html": "x</",
+    "out": "x</\n\n"
+   },
+   {
+    "html": "x</a",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<a",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<!",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<?p",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<![CDATA[y",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<![CDATA[a]]>b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<![CDATA[a] ]>b]]>c",
+    "out": "c\n\n"
+   },
+   {
+    "html": "<script>a</script x>b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<script>a</scriptx>b",
+    "out": "\n"
+   },
+   {
+    "html": "<SCRIPT>a</sCrIpT >b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<textarea>a&amp;<b>c</textarea>d",
+    "out": "a&<b>cd\n\n"
+   },
+   {
+    "html": "<title>x &copy y</title>z",
+    "out": "x (C) yz\n\n"
+   },
+   {
+    "html": "<iframe><b>x</b></iframe>y",
+    "out": "<b>x</b>y\n\n"
+   },
+   {
+    "html": "<noembed>a</noembed>",
+    "out": "a\n\n"
+   },
+   {
+    "html": "a\u0000b<a\u0000b>c</a\u0000b>",
+    "out": "a\u0000bc\n\n"
+   },
+   {
+    "html": "<a\tb=c\u000bd>x</a>",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<p class=x>y</p>",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a href='&notit;'>x</a>",
+    "out": "[x](¬it;)\n\n"
+   },
+   {
+    "html": "<a href='&amp=1'>x</a>",
+    "out": "[x](&=1)\n\n"
+   },
+   {
+    "html": "<a href='&#65='>x</a>",
+    "out": "[x](A=)\n\n"
+   },
+   {
+    "html": "</ a>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "</>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "</1>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<!DOCTYPE",
+    "out": "\n\n"
+   },
+   {
+    "html": "&#",
+    "out": "&#\n\n"
+   },
+   {
+    "html": "&#x41",
+    "out": "&#x41\n\n"
+   },
+   {
+    "html": "&copy",
+    "out": "&copy\n\n"
+   },
+   {
+    "html": "&#&#;<a",
+    "out": "&#&#;\n\n"
+   },
+   {
+    "html": "<p>&#12a; rest <b>bold</b></p>",
+    "out": "&#12a; rest **bold**\n\n"
+   },
+   {
+    "html": "<p>&#1a ​ rest</p>",
+    "out": "&#1a ​ rest</p>\n\n"
+   }
+  ]
+ },
+ "3.10.21": {
+  "recorded_with": "CPython 3.10.22",
+  "cases": [
+   {
+    "html": "&#12abc",
+    "out": "&#12abc\n\n"
+   },
+   {
+    "html": "x &#x1F600",
+    "out": "x &#x1F600\n\n"
+   },
+   {
+    "html": "&#12",
+    "out": "&#12\n\n"
+   },
+   {
+    "html": "a &abc",
+    "out": "a &abc\n\n"
+   },
+   {
+    "html": "a &amp",
+    "out": "a &amp\n\n"
+   },
+   {
+    "html": "&#x",
+    "out": "&#x\n\n"
+   },
+   {
+    "html": "&#xg z",
+    "out": "&#xg z\n\n"
+   },
+   {
+    "html": "<![foo bar]>",
+    "out": "\n\n"
+   },
+   {
+    "html": "<![if x]>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "a<!--b",
+    "out": "a\n\n"
+   },
+   {
+    "html": "<title>a&amp;b</title>c",
+    "out": "a&bc\n\n"
+   },
+   {
+    "html": "<plaintext><b>x",
+    "out": "<b>x\n\n"
+   },
+   {
+    "html": "<xmp><b>x</b></xmp>y",
+    "out": "<b>x</b>y\n\n"
+   },
+   {
+    "html": "<a href='x&ampy=1'>t</a>",
+    "out": "[t](x&y=1)\n\n"
+   },
+   {
+    "html": "&#99999999999999",
+    "out": "&#99999999999999\n\n"
+   },
+   {
+    "html": "<a href=\"x\",b>t</a>",
+    "out": "[t](x)\n\n"
+   },
+   {
+    "html": "<a href=x ,b>t</a>",
+    "out": "[t](x)\n\n"
+   },
+   {
+    "html": "<!-->x-->y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<!--->x-->y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "a<!--x--!>b",
+    "out": "ab\n\n"
+   },
+   {
+    "html": "a<!--x--!b-->c",
+    "out": "ac\n\n"
+   },
+   {
+    "html": "<a b= 'x>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a b='x>y",
+    "out": "\n\n"
+   },
+   {
+    "html": "<a b ='x>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a b==c>t</a>",
+    "out": "t\n\n"
+   },
+   {
+    "html": "x</",
+    "out": "x</\n\n"
+   },
+   {
+    "html": "x</a",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<a",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<!",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<?p",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<![CDATA[y",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<![CDATA[a]]>b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<![CDATA[a] ]>b]]>c",
+    "out": "c\n\n"
+   },
+   {
+    "html": "<script>a</script x>b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<script>a</scriptx>b",
+    "out": "\n"
+   },
+   {
+    "html": "<SCRIPT>a</sCrIpT >b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<textarea>a&amp;<b>c</textarea>d",
+    "out": "a&<b>cd\n\n"
+   },
+   {
+    "html": "<title>x &copy y</title>z",
+    "out": "x (C) yz\n\n"
+   },
+   {
+    "html": "<iframe><b>x</b></iframe>y",
+    "out": "<b>x</b>y\n\n"
+   },
+   {
+    "html": "<noembed>a</noembed>",
+    "out": "a\n\n"
+   },
+   {
+    "html": "a\u0000b<a\u0000b>c</a\u0000b>",
+    "out": "a\u0000bc\n\n"
+   },
+   {
+    "html": "<a\tb=c\u000bd>x</a>",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<p class=x>y</p>",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a href='&notit;'>x</a>",
+    "out": "[x](¬it;)\n\n"
+   },
+   {
+    "html": "<a href='&amp=1'>x</a>",
+    "out": "[x](&=1)\n\n"
+   },
+   {
+    "html": "<a href='&#65='>x</a>",
+    "out": "[x](A=)\n\n"
+   },
+   {
+    "html": "</ a>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "</>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "</1>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<!DOCTYPE",
+    "out": "\n\n"
+   },
+   {
+    "html": "&#",
+    "out": "&#\n\n"
+   },
+   {
+    "html": "&#x41",
+    "out": "&#x41\n\n"
+   },
+   {
+    "html": "&copy",
+    "out": "&copy\n\n"
+   },
+   {
+    "html": "&#&#;<a",
+    "out": "&#&#;<a\n\n"
+   },
+   {
+    "html": "<p>&#12a; rest <b>bold</b></p>",
+    "out": "&#12a; rest **bold**\n\n"
+   },
+   {
+    "html": "<p>&#1a ​ rest</p>",
+    "out": "&#1a ​ rest</p>\n\n"
+   }
+  ]
+ },
+ "3.13.4": {
+  "recorded_with": "CPython 3.13.5",
+  "cases": [
+   {
+    "html": "&#12abc",
+    "out": "&#12abc\n\n"
+   },
+   {
+    "html": "x &#x1F600",
+    "out": "x &#x1F600\n\n"
+   },
+   {
+    "html": "&#12",
+    "out": "&#12\n\n"
+   },
+   {
+    "html": "a &abc",
+    "out": "a &abc\n\n"
+   },
+   {
+    "html": "a &amp",
+    "out": "a &amp\n\n"
+   },
+   {
+    "html": "&#x",
+    "out": "&#x\n\n"
+   },
+   {
+    "html": "&#xg z",
+    "out": "&#xg z\n\n"
+   },
+   {
+    "html": "<![foo bar]>",
+    "out": "\n\n"
+   },
+   {
+    "html": "<![if x]>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "a<!--b",
+    "out": "a<!--b\n\n"
+   },
+   {
+    "html": "<title>a&amp;b</title>c",
+    "out": "a&bc\n\n"
+   },
+   {
+    "html": "<plaintext><b>x",
+    "out": "**x\n\n"
+   },
+   {
+    "html": "<xmp><b>x</b></xmp>y",
+    "out": "**x** y\n\n"
+   },
+   {
+    "html": "<a href='x&ampy=1'>t</a>",
+    "out": "[t](x&ampy=1)\n\n"
+   },
+   {
+    "html": "&#99999999999999",
+    "out": "&#99999999999999\n\n"
+   },
+   {
+    "html": "<a href=\"x\",b>t</a>",
+    "out": "[t](x)\n\n"
+   },
+   {
+    "html": "<a href=x ,b>t</a>",
+    "out": "[t](x)\n\n"
+   },
+   {
+    "html": "<!-->x-->y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<!--->x-->y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "a<!--x--!>b",
+    "out": "a<!--x--!>b\n\n"
+   },
+   {
+    "html": "a<!--x--!b-->c",
+    "out": "ac\n\n"
+   },
+   {
+    "html": "<a b= 'x>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a b='x>y",
+    "out": "<a b='x>y\n\n"
+   },
+   {
+    "html": "<a b ='x>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a b==c>t</a>",
+    "out": "t\n\n"
+   },
+   {
+    "html": "x</",
+    "out": "x</\n\n"
+   },
+   {
+    "html": "x</a",
+    "out": "x</a\n\n"
+   },
+   {
+    "html": "x<a",
+    "out": "x<a\n\n"
+   },
+   {
+    "html": "x<!",
+    "out": "x<!\n\n"
+   },
+   {
+    "html": "x<?p",
+    "out": "x<?p\n\n"
+   },
+   {
+    "html": "x<![CDATA[y",
+    "out": "x<![CDATA[y\n\n"
+   },
+   {
+    "html": "<![CDATA[a]]>b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<![CDATA[a] ]>b]]>c",
+    "out": "b]]>c\n\n"
+   },
+   {
+    "html": "<script>a</script x>b",
+    "out": "\n"
+   },
+   {
+    "html": "<script>a</scriptx>b",
+    "out": "\n"
+   },
+   {
+    "html": "<SCRIPT>a</sCrIpT >b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<textarea>a&amp;<b>c</textarea>d",
+    "out": "a&**c d\n\n"
+   },
+   {
+    "html": "<title>x &copy y</title>z",
+    "out": "x (C) yz\n\n"
+   },
+   {
+    "html": "<iframe><b>x</b></iframe>y",
+    "out": "**x** y\n\n"
+   },
+   {
+    "html": "<noembed>a</noembed>",
+    "out": "a\n\n"
+   },
+   {
+    "html": "a\u0000b<a\u0000b>c</a\u0000b>",
+    "out": "a\u0000b<a\u0000b>c\n\n"
+   },
+   {
+    "html": "<a\tb=c\u000bd>x</a>",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<p class=x>y</p>",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a href='&notit;'>x</a>",
+    "out": "[x](&notit;)\n\n"
+   },
+   {
+    "html": "<a href='&amp=1'>x</a>",
+    "out": "[x](&amp=1)\n\n"
+   },
+   {
+    "html": "<a href='&#65='>x</a>",
+    "out": "[x](A=)\n\n"
+   },
+   {
+    "html": "</ a>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "</>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "</1>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<!DOCTYPE",
+    "out": "<!DOCTYPE\n\n"
+   },
+   {
+    "html": "&#",
+    "out": "&#\n\n"
+   },
+   {
+    "html": "&#x41",
+    "out": "&#x41\n\n"
+   },
+   {
+    "html": "&copy",
+    "out": "&copy\n\n"
+   },
+   {
+    "html": "&#&#;<a",
+    "out": "&#&#;<a\n\n"
+   },
+   {
+    "html": "<p>&#12a; rest <b>bold</b></p>",
+    "out": "&#12a; rest **bold**\n\n"
+   },
+   {
+    "html": "<p>&#1a ​ rest</p>",
+    "out": "&#1a ​ rest</p>\n\n"
+   }
+  ]
+ },
+ "3.13.6": {
+  "recorded_with": "CPython 3.13.7",
+  "cases": [
+   {
+    "html": "&#12abc",
+    "out": "&#12abc\n\n"
+   },
+   {
+    "html": "x &#x1F600",
+    "out": "x &#x1F600\n\n"
+   },
+   {
+    "html": "&#12",
+    "out": "&#12\n\n"
+   },
+   {
+    "html": "a &abc",
+    "out": "a &abc\n\n"
+   },
+   {
+    "html": "a &amp",
+    "out": "a &amp\n\n"
+   },
+   {
+    "html": "&#x",
+    "out": "&#x\n\n"
+   },
+   {
+    "html": "&#xg z",
+    "out": "&#xg z\n\n"
+   },
+   {
+    "html": "<![foo bar]>",
+    "out": "\n\n"
+   },
+   {
+    "html": "<![if x]>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "a<!--b",
+    "out": "a\n\n"
+   },
+   {
+    "html": "<title>a&amp;b</title>c",
+    "out": "a&bc\n\n"
+   },
+   {
+    "html": "<plaintext><b>x",
+    "out": "**x\n\n"
+   },
+   {
+    "html": "<xmp><b>x</b></xmp>y",
+    "out": "**x** y\n\n"
+   },
+   {
+    "html": "<a href='x&ampy=1'>t</a>",
+    "out": "[t](x&ampy=1)\n\n"
+   },
+   {
+    "html": "&#99999999999999",
+    "out": "&#99999999999999\n\n"
+   },
+   {
+    "html": "<a href=\"x\",b>t</a>",
+    "out": "[t](x)\n\n"
+   },
+   {
+    "html": "<a href=x ,b>t</a>",
+    "out": "[t](x)\n\n"
+   },
+   {
+    "html": "<!-->x-->y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<!--->x-->y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "a<!--x--!>b",
+    "out": "ab\n\n"
+   },
+   {
+    "html": "a<!--x--!b-->c",
+    "out": "ac\n\n"
+   },
+   {
+    "html": "<a b= 'x>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a b='x>y",
+    "out": "\n\n"
+   },
+   {
+    "html": "<a b ='x>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a b==c>t</a>",
+    "out": "t\n\n"
+   },
+   {
+    "html": "x</",
+    "out": "x</\n\n"
+   },
+   {
+    "html": "x</a",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<a",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<!",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<?p",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<![CDATA[y",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<![CDATA[a]]>b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<![CDATA[a] ]>b]]>c",
+    "out": "b]]>c\n\n"
+   },
+   {
+    "html": "<script>a</script x>b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<script>a</scriptx>b",
+    "out": "\n"
+   },
+   {
+    "html": "<SCRIPT>a</sCrIpT >b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<textarea>a&amp;<b>c</textarea>d",
+    "out": "a&<b>cd\n\n"
+   },
+   {
+    "html": "<title>x &copy y</title>z",
+    "out": "x (C) yz\n\n"
+   },
+   {
+    "html": "<iframe><b>x</b></iframe>y",
+    "out": "**x** y\n\n"
+   },
+   {
+    "html": "<noembed>a</noembed>",
+    "out": "a\n\n"
+   },
+   {
+    "html": "a\u0000b<a\u0000b>c</a\u0000b>",
+    "out": "a\u0000bc\n\n"
+   },
+   {
+    "html": "<a\tb=c\u000bd>x</a>",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<p class=x>y</p>",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a href='&notit;'>x</a>",
+    "out": "[x](&notit;)\n\n"
+   },
+   {
+    "html": "<a href='&amp=1'>x</a>",
+    "out": "[x](&amp=1)\n\n"
+   },
+   {
+    "html": "<a href='&#65='>x</a>",
+    "out": "[x](A=)\n\n"
+   },
+   {
+    "html": "</ a>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "</>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "</1>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<!DOCTYPE",
+    "out": "\n\n"
+   },
+   {
+    "html": "&#",
+    "out": "&#\n\n"
+   },
+   {
+    "html": "&#x41",
+    "out": "&#x41\n\n"
+   },
+   {
+    "html": "&copy",
+    "out": "&copy\n\n"
+   },
+   {
+    "html": "&#&#;<a",
+    "out": "&#&#;\n\n"
+   },
+   {
+    "html": "<p>&#12a; rest <b>bold</b></p>",
+    "out": "&#12a; rest **bold**\n\n"
+   },
+   {
+    "html": "<p>&#1a ​ rest</p>",
+    "out": "&#1a ​ rest</p>\n\n"
+   }
+  ]
+ },
+ "3.13.8": {
+  "recorded_with": "CPython 3.13.9",
+  "cases": [
+   {
+    "html": "&#12abc",
+    "out": "&#12abc\n\n"
+   },
+   {
+    "html": "x &#x1F600",
+    "out": "x &#x1F600\n\n"
+   },
+   {
+    "html": "&#12",
+    "out": "&#12\n\n"
+   },
+   {
+    "html": "a &abc",
+    "out": "a &abc\n\n"
+   },
+   {
+    "html": "a &amp",
+    "out": "a &amp\n\n"
+   },
+   {
+    "html": "&#x",
+    "out": "&#x\n\n"
+   },
+   {
+    "html": "&#xg z",
+    "out": "&#xg z\n\n"
+   },
+   {
+    "html": "<![foo bar]>",
+    "out": "\n\n"
+   },
+   {
+    "html": "<![if x]>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "a<!--b",
+    "out": "a\n\n"
+   },
+   {
+    "html": "<title>a&amp;b</title>c",
+    "out": "a&bc\n\n"
+   },
+   {
+    "html": "<plaintext><b>x",
+    "out": "**x\n\n"
+   },
+   {
+    "html": "<xmp><b>x</b></xmp>y",
+    "out": "**x** y\n\n"
+   },
+   {
+    "html": "<a href='x&ampy=1'>t</a>",
+    "out": "[t](x&ampy=1)\n\n"
+   },
+   {
+    "html": "&#99999999999999",
+    "out": "&#99999999999999\n\n"
+   },
+   {
+    "html": "<a href=\"x\",b>t</a>",
+    "out": "[t](x)\n\n"
+   },
+   {
+    "html": "<a href=x ,b>t</a>",
+    "out": "[t](x)\n\n"
+   },
+   {
+    "html": "<!-->x-->y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<!--->x-->y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "a<!--x--!>b",
+    "out": "ab\n\n"
+   },
+   {
+    "html": "a<!--x--!b-->c",
+    "out": "ac\n\n"
+   },
+   {
+    "html": "<a b= 'x>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a b='x>y",
+    "out": "\n\n"
+   },
+   {
+    "html": "<a b ='x>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a b==c>t</a>",
+    "out": "t\n\n"
+   },
+   {
+    "html": "x</",
+    "out": "x</\n\n"
+   },
+   {
+    "html": "x</a",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<a",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<!",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<?p",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<![CDATA[y",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<![CDATA[a]]>b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<![CDATA[a] ]>b]]>c",
+    "out": "c\n\n"
+   },
+   {
+    "html": "<script>a</script x>b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<script>a</scriptx>b",
+    "out": "\n"
+   },
+   {
+    "html": "<SCRIPT>a</sCrIpT >b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<textarea>a&amp;<b>c</textarea>d",
+    "out": "a&<b>cd\n\n"
+   },
+   {
+    "html": "<title>x &copy y</title>z",
+    "out": "x (C) yz\n\n"
+   },
+   {
+    "html": "<iframe><b>x</b></iframe>y",
+    "out": "**x** y\n\n"
+   },
+   {
+    "html": "<noembed>a</noembed>",
+    "out": "a\n\n"
+   },
+   {
+    "html": "a\u0000b<a\u0000b>c</a\u0000b>",
+    "out": "a\u0000bc\n\n"
+   },
+   {
+    "html": "<a\tb=c\u000bd>x</a>",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<p class=x>y</p>",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a href='&notit;'>x</a>",
+    "out": "[x](&notit;)\n\n"
+   },
+   {
+    "html": "<a href='&amp=1'>x</a>",
+    "out": "[x](&amp=1)\n\n"
+   },
+   {
+    "html": "<a href='&#65='>x</a>",
+    "out": "[x](A=)\n\n"
+   },
+   {
+    "html": "</ a>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "</>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "</1>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<!DOCTYPE",
+    "out": "\n\n"
+   },
+   {
+    "html": "&#",
+    "out": "&#\n\n"
+   },
+   {
+    "html": "&#x41",
+    "out": "&#x41\n\n"
+   },
+   {
+    "html": "&copy",
+    "out": "&copy\n\n"
+   },
+   {
+    "html": "&#&#;<a",
+    "out": "&#&#;\n\n"
+   },
+   {
+    "html": "<p>&#12a; rest <b>bold</b></p>",
+    "out": "&#12a; rest **bold**\n\n"
+   },
+   {
+    "html": "<p>&#1a ​ rest</p>",
+    "out": "&#1a ​ rest</p>\n\n"
+   }
+  ]
+ },
+ "3.13.10": {
+  "recorded_with": "CPython 3.13.14",
+  "cases": [
+   {
+    "html": "&#12abc",
+    "out": "!!ValueError: invalid literal for int() with base 10: '12abc'"
+   },
+   {
+    "html": "x &#x1F600",
+    "out": "x 😀\n\n"
+   },
+   {
+    "html": "&#12",
+    "out": "\n\n"
+   },
+   {
+    "html": "a &abc",
+    "out": "a &abc;\n\n"
+   },
+   {
+    "html": "a &amp",
+    "out": "a &\n\n"
+   },
+   {
+    "html": "&#x",
+    "out": "&#x\n\n"
+   },
+   {
+    "html": "&#xg z",
+    "out": "&#xg z\n\n"
+   },
+   {
+    "html": "<![foo bar]>",
+    "out": "\n\n"
+   },
+   {
+    "html": "<![if x]>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "a<!--b",
+    "out": "a\n\n"
+   },
+   {
+    "html": "<title>a&amp;b</title>c",
+    "out": "a&bc\n\n"
+   },
+   {
+    "html": "<plaintext><b>x",
+    "out": "<b>x\n\n"
+   },
+   {
+    "html": "<xmp><b>x</b></xmp>y",
+    "out": "<b>x</b>y\n\n"
+   },
+   {
+    "html": "<a href='x&ampy=1'>t</a>",
+    "out": "[t](x&ampy=1)\n\n"
+   },
+   {
+    "html": "&#99999999999999",
+    "out": "�\n\n"
+   },
+   {
+    "html": "<a href=\"x\",b>t</a>",
+    "out": "[t](x)\n\n"
+   },
+   {
+    "html": "<a href=x ,b>t</a>",
+    "out": "[t](x)\n\n"
+   },
+   {
+    "html": "<!-->x-->y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<!--->x-->y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "a<!--x--!>b",
+    "out": "ab\n\n"
+   },
+   {
+    "html": "a<!--x--!b-->c",
+    "out": "ac\n\n"
+   },
+   {
+    "html": "<a b= 'x>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a b='x>y",
+    "out": "\n\n"
+   },
+   {
+    "html": "<a b ='x>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a b==c>t</a>",
+    "out": "t\n\n"
+   },
+   {
+    "html": "x</",
+    "out": "x</\n\n"
+   },
+   {
+    "html": "x</a",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<a",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<!",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<?p",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<![CDATA[y",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<![CDATA[a]]>b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<![CDATA[a] ]>b]]>c",
+    "out": "c\n\n"
+   },
+   {
+    "html": "<script>a</script x>b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<script>a</scriptx>b",
+    "out": "\n"
+   },
+   {
+    "html": "<SCRIPT>a</sCrIpT >b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<textarea>a&amp;<b>c</textarea>d",
+    "out": "a&<b>cd\n\n"
+   },
+   {
+    "html": "<title>x &copy y</title>z",
+    "out": "x (C) yz\n\n"
+   },
+   {
+    "html": "<iframe><b>x</b></iframe>y",
+    "out": "<b>x</b>y\n\n"
+   },
+   {
+    "html": "<noembed>a</noembed>",
+    "out": "a\n\n"
+   },
+   {
+    "html": "a\u0000b<a\u0000b>c</a\u0000b>",
+    "out": "a\u0000bc\n\n"
+   },
+   {
+    "html": "<a\tb=c\u000bd>x</a>",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<p class=x>y</p>",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a href='&notit;'>x</a>",
+    "out": "[x](&notit;)\n\n"
+   },
+   {
+    "html": "<a href='&amp=1'>x</a>",
+    "out": "[x](&amp=1)\n\n"
+   },
+   {
+    "html": "<a href='&#65='>x</a>",
+    "out": "[x](A=)\n\n"
+   },
+   {
+    "html": "</ a>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "</>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "</1>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<!DOCTYPE",
+    "out": "\n\n"
+   },
+   {
+    "html": "&#",
+    "out": "&#\n\n"
+   },
+   {
+    "html": "&#x41",
+    "out": "A\n\n"
+   },
+   {
+    "html": "&copy",
+    "out": "(C)\n\n"
+   },
+   {
+    "html": "&#&#;<a",
+    "out": "&#&#;\n\n"
+   },
+   {
+    "html": "<p>&#12a; rest <b>bold</b></p>",
+    "out": "!!ValueError: invalid literal for int() with base 10: '12a; rest <b>bold</b></p>'"
+   },
+   {
+    "html": "<p>&#1a ​ rest</p>",
+    "out": "!!ValueError: invalid literal for int() with base 10: '1a\\xa0\\u200b rest</p>'"
+   }
+  ]
+ },
+ "3.13.15": {
+  "recorded_with": "CPython 3.13.18",
+  "cases": [
+   {
+    "html": "&#12abc",
+    "out": "!!ValueError: invalid literal for int() with base 10: '12abc'"
+   },
+   {
+    "html": "x &#x1F600",
+    "out": "x 😀\n\n"
+   },
+   {
+    "html": "&#12",
+    "out": "\n\n"
+   },
+   {
+    "html": "a &abc",
+    "out": "a &abc;\n\n"
+   },
+   {
+    "html": "a &amp",
+    "out": "a &\n\n"
+   },
+   {
+    "html": "&#x",
+    "out": "&#x\n\n"
+   },
+   {
+    "html": "&#xg z",
+    "out": "&#xg z\n\n"
+   },
+   {
+    "html": "<![foo bar]>",
+    "out": "\n\n"
+   },
+   {
+    "html": "<![if x]>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "a<!--b",
+    "out": "a\n\n"
+   },
+   {
+    "html": "<title>a&amp;b</title>c",
+    "out": "a&bc\n\n"
+   },
+   {
+    "html": "<plaintext><b>x",
+    "out": "<b>x\n\n"
+   },
+   {
+    "html": "<xmp><b>x</b></xmp>y",
+    "out": "<b>x</b>y\n\n"
+   },
+   {
+    "html": "<a href='x&ampy=1'>t</a>",
+    "out": "[t](x&ampy=1)\n\n"
+   },
+   {
+    "html": "&#99999999999999",
+    "out": "�\n\n"
+   },
+   {
+    "html": "<a href=\"x\",b>t</a>",
+    "out": "[t](x)\n\n"
+   },
+   {
+    "html": "<a href=x ,b>t</a>",
+    "out": "[t](x)\n\n"
+   },
+   {
+    "html": "<!-->x-->y",
+    "out": "x-->y\n\n"
+   },
+   {
+    "html": "<!--->x-->y",
+    "out": "x-->y\n\n"
+   },
+   {
+    "html": "a<!--x--!>b",
+    "out": "ab\n\n"
+   },
+   {
+    "html": "a<!--x--!b-->c",
+    "out": "ac\n\n"
+   },
+   {
+    "html": "<a b= 'x>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a b='x>y",
+    "out": "\n\n"
+   },
+   {
+    "html": "<a b ='x>y",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a b==c>t</a>",
+    "out": "t\n\n"
+   },
+   {
+    "html": "x</",
+    "out": "x</\n\n"
+   },
+   {
+    "html": "x</a",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<a",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<!",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<?p",
+    "out": "x\n\n"
+   },
+   {
+    "html": "x<![CDATA[y",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<![CDATA[a]]>b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<![CDATA[a] ]>b]]>c",
+    "out": "c\n\n"
+   },
+   {
+    "html": "<script>a</script x>b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<script>a</scriptx>b",
+    "out": "\n"
+   },
+   {
+    "html": "<SCRIPT>a</sCrIpT >b",
+    "out": "b\n\n"
+   },
+   {
+    "html": "<textarea>a&amp;<b>c</textarea>d",
+    "out": "a&<b>cd\n\n"
+   },
+   {
+    "html": "<title>x &copy y</title>z",
+    "out": "x (C) yz\n\n"
+   },
+   {
+    "html": "<iframe><b>x</b></iframe>y",
+    "out": "<b>x</b>y\n\n"
+   },
+   {
+    "html": "<noembed>a</noembed>",
+    "out": "a\n\n"
+   },
+   {
+    "html": "a\u0000b<a\u0000b>c</a\u0000b>",
+    "out": "a\u0000bc\n\n"
+   },
+   {
+    "html": "<a\tb=c\u000bd>x</a>",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<p class=x>y</p>",
+    "out": "y\n\n"
+   },
+   {
+    "html": "<a href='&notit;'>x</a>",
+    "out": "[x](&notit;)\n\n"
+   },
+   {
+    "html": "<a href='&amp=1'>x</a>",
+    "out": "[x](&amp=1)\n\n"
+   },
+   {
+    "html": "<a href='&#65='>x</a>",
+    "out": "[x](A=)\n\n"
+   },
+   {
+    "html": "</ a>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "</>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "</1>x",
+    "out": "x\n\n"
+   },
+   {
+    "html": "<!DOCTYPE",
+    "out": "\n\n"
+   },
+   {
+    "html": "&#",
+    "out": "&#\n\n"
+   },
+   {
+    "html": "&#x41",
+    "out": "A\n\n"
+   },
+   {
+    "html": "&copy",
+    "out": "(C)\n\n"
+   },
+   {
+    "html": "&#&#;<a",
+    "out": "&#&#;\n\n"
+   },
+   {
+    "html": "<p>&#12a; rest <b>bold</b></p>",
+    "out": "!!ValueError: invalid literal for int() with base 10: '12a; rest <b>bold</b></p>'"
+   },
+   {
+    "html": "<p>&#1a ​ rest</p>",
+    "out": "!!ValueError: invalid literal for int() with base 10: '1a\\xa0\\u200b rest</p>'"
+   }
+  ]
+ }
+}

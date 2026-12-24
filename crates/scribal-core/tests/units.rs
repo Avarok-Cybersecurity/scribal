@@ -13,7 +13,9 @@ use scribal_core::{Converter, ErrorKind, Settings};
 fn convert(html: &str, tweak: impl FnOnce(&mut Settings)) -> String {
     let mut s = common::defaults();
     tweak(&mut s);
-    Converter::new(s).handle(html, None).expect("conversion")
+    Converter::new(s, common::GOLDEN)
+        .handle(html, None)
+        .expect("conversion")
 }
 
 fn optwrap_at(text: &str, width: i64) -> String {

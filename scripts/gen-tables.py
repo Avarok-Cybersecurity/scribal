@@ -1,7 +1,7 @@
 """Generate scribal-core's Unicode and entity tables from the running CPython.
 
 The tables reproduce the character classes CPython 3.13 uses (str.isalnum, str.isspace,
-Unicode decimal digits for regex \\d) and the WHATWG named character references as
+str.isprintable, Unicode decimal digits for regex \\d) and the WHATWG named character references as
 CPython's html.entities.html5 lists them. Run with --check to verify the committed copies.
 """
 
@@ -40,6 +40,7 @@ def tables():
         "alnum.ranges": ranges(str.isalnum),
         "space.ranges": ranges(str.isspace),
         "decimal.ranges": ranges(lambda c: unicodedata.category(c) == "Nd"),
+        "nonprintable.ranges": ranges(lambda c: not c.isprintable()),
         "entities.txt": entities(),
     }
 

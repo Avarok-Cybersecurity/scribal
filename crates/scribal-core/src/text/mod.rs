@@ -7,6 +7,7 @@ pub mod entities;
 pub mod escape;
 pub mod optwrap;
 pub mod pad;
+pub mod pyint;
 pub mod urljoin;
 pub mod urlparse;
 pub mod wrap;

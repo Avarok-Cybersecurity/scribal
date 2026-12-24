@@ -1,7 +1,43 @@
-//! Hand-written equivalents of the regular expressions in CPython 3.13.3's `html/parser.py`
-//! and `_markupbase.py`, over byte offsets into a `&str`. Each function documents its pattern.
+//! Hand-written equivalents of the tag and attribute regular expressions in CPython's
+//! `html/parser.py`, over byte offsets into a `&str`. The legacy patterns use `\s` (Unicode
+//! whitespace) and `=+`; the WHATWG ones (3.13.6 and the backports) use `[\t\n\r\f ]` and a single
+//! `=`. `Lexis` carries that difference so both share one implementation.
 
 use crate::text::chars::is_space;
+
+/// The character classes one revision's tag patterns are written with.
+#[derive(Clone, Copy, Debug)]
+pub struct Lexis {
+    /// Whitespace is `[\t\n\r\f ]`, not `\s`.
+    html_space: bool,
+    /// A tag name stops at NUL (`[^\t\n\r\f />\x00]*`).
+    nul_ends_name: bool,
+    /// The value indicator is `=+`, not `=`.
+    multi_eq: bool,
+}
+
+pub const LEGACY: Lexis = Lexis {
+    html_space: false,
+    nul_ends_name: true,
+    multi_eq: true,
+};
+
+pub const WHATWG: Lexis = Lexis {
+    html_space: true,
+    nul_ends_name: false,
+    multi_eq: false,
+};
+
+impl Lexis {
+    #[inline]
+    pub fn ws(self, c: char) -> bool {
+        if self.html_space {
+            matches!(c, '\t' | '\n' | '\r' | '\x0c' | ' ')
+        } else {
+            is_space(c)
+        }
+    }
+}
 
 #[inline]
 pub fn char_at(s: &str, i: usize) -> Option<char> {
@@ -25,50 +61,59 @@ pub fn skip_while(s: &str, mut i: usize, pred: impl Fn(char) -> bool) -> usize {
     i
 }
 
+/// `\s*` (or `[\t\n\r\f ]*`).
 #[inline]
-pub fn skip_space(s: &str, i: usize) -> usize {
-    skip_while(s, i, is_space)
+pub fn skip_ws(s: &str, i: usize, lx: Lexis) -> usize {
+    skip_while(s, i, |c| lx.ws(c))
 }
 
-/// `(?:\s|/(?!>))*`
-pub fn skip_space_or_lone_slash(s: &str, mut i: usize) -> usize {
+/// `[\s/]*` (or `[\t\n\r\f /]*`).
+#[inline]
+pub fn skip_ws_or_slash(s: &str, i: usize, lx: Lexis) -> usize {
+    skip_while(s, i, |c| c == '/' || lx.ws(c))
+}
+
+/// `(?:\s|/(?!>))*` (or with `[\t\n\r\f ]`).
+pub fn skip_ws_or_lone_slash(s: &str, mut i: usize, lx: Lexis) -> usize {
     let b = s.as_bytes();
     loop {
         match char_at(s, i) {
             Some('/') if b.get(i + 1) != Some(&b'>') => i += 1,
-            Some(c) if is_space(c) => i += c.len_utf8(),
+            Some(c) if lx.ws(c) => i += c.len_utf8(),
             _ => return i,
         }
     }
 }
 
-/// `[^\t\n\r\f />\x00]*`, the tolerant tag-name tail.
-pub fn skip_tag_name(s: &str, i: usize) -> usize {
+/// The tag-name tail, `[^\t\n\r\f />\x00]*` (or without `\x00`).
+pub fn skip_tag_name(s: &str, i: usize, lx: Lexis) -> usize {
     skip_while(s, i, |c| {
-        !matches!(c, '\t' | '\n' | '\r' | '\x0c' | ' ' | '/' | '>' | '\0')
+        !matches!(c, '\t' | '\n' | '\r' | '\x0c' | ' ' | '/' | '>')
+            && !(lx.nul_ends_name && c == '\0')
     })
 }
 
-/// `[a-zA-Z][^\t\n\r\f />\x00]*` at `i`: the end of the tag name, if one starts here.
-pub fn tag_name_end(s: &str, i: usize) -> Option<usize> {
+/// `[a-zA-Z]` and the tag-name tail at `i`: the end of the tag name, if one starts here.
+pub fn tag_name_end(s: &str, i: usize, lx: Lexis) -> Option<usize> {
     match s.as_bytes().get(i) {
-        Some(c) if c.is_ascii_alphabetic() => Some(skip_tag_name(s, i + 1)),
+        Some(c) if c.is_ascii_alphabetic() => Some(skip_tag_name(s, i + 1, lx)),
         _ => None,
     }
 }
 
-/// The value group shared by `attrfind_tolerant` and `locatestarttagend_tolerant`:
-/// `\s*=+\s*('[^']*'|"[^"]*"|(?!['"])[^>\s]*)`, with the regex engine's backtracking.
+/// The value group of `attrfind_tolerant` and the tag-end patterns, with the regex engine's
+/// backtracking: `\s*=+\s*('[^']*'|"[^"]*"|(?!['"])[^>\s]*)`, or `[\t\n\r\f ]*=[\t\n\r\f ]*...`.
 /// Returns (end, value span) when it matches at `i`.
-pub fn attr_value(s: &str, i: usize) -> Option<(usize, (usize, usize))> {
+pub fn attr_value(s: &str, i: usize, lx: Lexis) -> Option<(usize, (usize, usize))> {
     let b = s.as_bytes();
-    let eq_start = skip_space(s, i);
-    let eq_end = eq_start + b[eq_start..].iter().take_while(|&&c| c == b'=').count();
+    let eq_start = skip_ws(s, i, lx);
+    let eqs = b[eq_start..].iter().take_while(|&&c| c == b'=').count();
+    let eq_end = eq_start + if lx.multi_eq { eqs } else { eqs.min(1) };
     if eq_end == eq_start {
         return None;
     }
-    let v = skip_space(s, eq_end);
-    if let Some(span) = value_at(s, v) {
+    let v = skip_ws(s, eq_end, lx);
+    if let Some(span) = value_at(s, v, lx) {
         return Some((span.1, span));
     }
     // The value starts with an unclosed quote: give back one space, or else one '='.
@@ -78,95 +123,39 @@ pub fn attr_value(s: &str, i: usize) -> Option<(usize, (usize, usize))> {
     }
     if eq_end - eq_start > 1 {
         let start = eq_end - 1;
-        let end = bare_value_end(s, start);
+        let end = bare_value_end(s, start, lx);
         return Some((end, (start, end)));
     }
     None
 }
 
-fn bare_value_end(s: &str, i: usize) -> usize {
-    skip_while(s, i, |c| c != '>' && !is_space(c))
+fn bare_value_end(s: &str, i: usize, lx: Lexis) -> usize {
+    skip_while(s, i, |c| c != '>' && !lx.ws(c))
 }
 
-fn value_at(s: &str, v: usize) -> Option<(usize, usize)> {
+fn value_at(s: &str, v: usize, lx: Lexis) -> Option<(usize, usize)> {
     match s.as_bytes().get(v) {
         Some(&q @ (b'\'' | b'"')) => {
             memchr::memchr(q, &s.as_bytes()[v + 1..]).map(|off| (v, v + 1 + off + 1))
         }
-        _ => Some((v, bare_value_end(s, v))),
+        _ => Some((v, bare_value_end(s, v, lx))),
     }
 }
 
-/// `(?<=['"\s/])[^\s/>][^\s/=>]*` at `i`: the end of an attribute name.
-pub fn attr_name_end(s: &str, i: usize) -> Option<usize> {
+/// `(?<=['"\s/])[^\s/>][^\s/=>]*` at `i` (or with `[\t\n\r\f ]`): the end of an attribute name.
+pub fn attr_name_end(s: &str, i: usize, lx: Lexis) -> Option<usize> {
     let before = char_before(s, i)?;
-    if !(before == '\'' || before == '"' || before == '/' || is_space(before)) {
+    if !(before == '\'' || before == '"' || before == '/' || lx.ws(before)) {
         return None;
     }
     let first = char_at(s, i)?;
-    if first == '/' || first == '>' || is_space(first) {
+    if first == '/' || first == '>' || lx.ws(first) {
         return None;
     }
     let j = i + first.len_utf8();
     Some(skip_while(s, j, |c| {
-        !matches!(c, '/' | '=' | '>') && !is_space(c)
+        !matches!(c, '/' | '=' | '>') && !lx.ws(c)
     }))
-}
-
-/// `locatestarttagend_tolerant.match(s, i).end()`; `s[i]` is `<` followed by a letter.
-pub fn locate_starttag_end(s: &str, i: usize) -> usize {
-    let mut p = skip_tag_name(s, i + 2);
-    p = skip_while(s, p, |c| c == '/' || is_space(c));
-    while let Some(name_end) = attr_name_end(s, p) {
-        p = name_end;
-        if let Some((end, _)) = attr_value(s, p) {
-            p = skip_space(s, end);
-        }
-        p = skip_space_or_lone_slash(s, p);
-    }
-    skip_space(s, p)
-}
-
-/// Search for `--\s*>` from `from`; returns (match start, match end).
-pub fn find_comment_close(s: &str, from: usize) -> Option<(usize, usize)> {
-    find_close(s, from, b"--")
-}
-
-/// Search for `]\s*]\s*>` (`double`) or `]\s*>` from `from`.
-pub fn find_marked_close(s: &str, from: usize, double: bool) -> Option<(usize, usize)> {
-    let b = s.as_bytes();
-    let mut at = from;
-    while let Some(off) = memchr::memchr(b']', &b[at.min(b.len())..]) {
-        let start = at + off;
-        let mut p = skip_space(s, start + 1);
-        let ok = if double {
-            b.get(p) == Some(&b']') && {
-                p = skip_space(s, p + 1);
-                b.get(p) == Some(&b'>')
-            }
-        } else {
-            b.get(p) == Some(&b'>')
-        };
-        if ok {
-            return Some((start, p + 1));
-        }
-        at = start + 1;
-    }
-    None
-}
-
-fn find_close(s: &str, from: usize, open: &[u8]) -> Option<(usize, usize)> {
-    let b = s.as_bytes();
-    let mut at = from;
-    while at <= b.len() {
-        let start = at + memchr::memmem::find(&b[at..], open)?;
-        let p = skip_space(s, start + open.len());
-        if b.get(p) == Some(&b'>') {
-            return Some((start, p + 1));
-        }
-        at = start + 1;
-    }
-    None
 }
 
 /// `[a-zA-Z][-_.a-zA-Z0-9]*\s*` at `i`: (name end, match end).
@@ -181,5 +170,5 @@ pub fn decl_name(s: &str, i: usize) -> Option<(usize, usize)> {
             .iter()
             .take_while(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_' | b'.'))
             .count();
-    Some((end, skip_space(s, end)))
+    Some((end, skip_ws(s, end, LEGACY)))
 }

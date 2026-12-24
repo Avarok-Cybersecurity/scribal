@@ -2,8 +2,11 @@
 //! shipped defaults live in the Python settings table) and golden-case loading.
 #![allow(dead_code)]
 
-use scribal_core::Settings;
+use scribal_core::{Revision, Settings};
 use serde_json::Value;
+
+/// The `html.parser` of CPython 3.13.3, on which the golden cases were recorded.
+pub const GOLDEN: Revision = Revision::V3_10_0;
 
 /// html2text 2025.4.15's documented defaults (docs/spec/01-api.md), for tests only.
 pub fn defaults() -> Settings {

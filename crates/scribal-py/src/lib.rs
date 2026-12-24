@@ -14,6 +14,11 @@ use pyo3::prelude::*;
 fn _scribal(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<convert::Core>()?;
     m.add("SETTING_NAMES", settings::NAMES.to_vec())?;
+    let revisions: Vec<&str> = scribal_core::Revision::ALL
+        .iter()
+        .map(|r| r.name())
+        .collect();
+    m.add("PARSER_REVISIONS", revisions)?;
     utils::register(m)?;
     Ok(())
 }

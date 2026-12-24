@@ -3,7 +3,7 @@
 
 use crate::errors::{to_py, with_hook};
 use crate::hook::{force_of, PyHook};
-use crate::settings::from_tuple;
+use crate::settings::{from_tuple, revision_of};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyString, PyTuple};
 use scribal_core::{Attr, Converter, Op, TagHook};
@@ -59,10 +59,12 @@ impl Core {
 
 #[pymethods]
 impl Core {
+    /// `revision` names the CPython `html.parser` to reproduce (`PARSER_REVISIONS`).
     #[new]
-    fn new(settings: &Bound<'_, PyTuple>) -> PyResult<Self> {
+    fn new(settings: &Bound<'_, PyTuple>, revision: &str) -> PyResult<Self> {
+        let revision = revision_of(revision)?;
         Ok(Core {
-            conv: Converter::new(from_tuple(settings)?),
+            conv: Converter::new(from_tuple(settings)?, revision),
         })
     }
 

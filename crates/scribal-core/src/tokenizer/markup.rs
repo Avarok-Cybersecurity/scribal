@@ -1,49 +1,84 @@
-//! End tags, comments, declarations, marked sections and references, ported from CPython
-//! 3.13.3's `html/parser.py` and `_markupbase.py`. Offsets returned as `isize`, `-1` meaning
+//! Comments, declarations, marked sections, processing instructions and references, ported from
+//! CPython's `html/parser.py` and `_markupbase.py`. Offsets returned as `isize`, `-1` meaning
 //! "not terminated yet", as in CPython.
 
-use super::scan::{char_at, decl_name, find_comment_close, find_marked_close, skip_space};
-use super::{Sink, Tokenizer};
+use super::locate::{comment_abrupt_close, comment_close, legacy_comment_close, marked_close};
+use super::revision::{Features, MarkedSections};
+use super::scan::decl_name;
 use crate::error::{py_repr, Error, ErrorKind, Result};
 
-/// `<!--`: returns the end of `--\s*>` or -1.
-pub fn parse_comment(raw: &str, i: usize) -> isize {
-    find_comment_close(raw, i + 4).map_or(-1, |(_, end)| end as isize)
+/// `<!--`: returns the end of the comment or -1.
+pub fn parse_comment(raw: &str, i: usize, f: Features) -> isize {
+    let from = i + 4;
+    let end = if !f.whatwg_tags {
+        legacy_comment_close(raw, from)
+    } else if f.abrupt_comment_first {
+        comment_abrupt_close(raw, from).or_else(|| comment_close(raw, from))
+    } else {
+        comment_close(raw, from).or_else(|| comment_abrupt_close(raw, from))
+    };
+    end.map_or(-1, |e| e as isize)
+}
+
+/// The offset after the first `>` at or after `from`, or -1.
+fn past_gt(raw: &str, from: usize) -> isize {
+    raw[from..]
+        .find('>')
+        .map_or(-1, |off| (from + off + 1) as isize)
 }
 
 /// `<?`: processing instruction up to the first `>`.
 pub fn parse_pi(raw: &str, i: usize) -> isize {
-    raw[i + 2..]
-        .find('>')
-        .map_or(-1, |off| (i + 2 + off + 1) as isize)
-}
-
-/// `<!` followed by something other than `--`.
-pub fn parse_html_declaration(raw: &str, i: usize) -> Result<isize> {
-    if raw[i..].starts_with("<!--") {
-        return Ok(parse_comment(raw, i));
-    }
-    if raw[i..].starts_with("<![") {
-        return parse_marked_section(raw, i);
-    }
-    let head = raw.as_bytes().get(i..i + 9);
-    if head.is_some_and(|h| h.eq_ignore_ascii_case(b"<!doctype")) {
-        return Ok(raw[i + 9..]
-            .find('>')
-            .map_or(-1, |off| (i + 9 + off + 1) as isize));
-    }
-    Ok(parse_bogus_comment(raw, i))
+    past_gt(raw, i + 2)
 }
 
 /// `<!...>` or `</...>` read as a comment up to the first `>`.
 pub fn parse_bogus_comment(raw: &str, i: usize) -> isize {
-    raw[i + 2..]
-        .find('>')
-        .map_or(-1, |off| (i + 2 + off + 1) as isize)
+    past_gt(raw, i + 2)
+}
+
+/// `<!` followed by something other than `--`.
+pub fn parse_html_declaration(raw: &str, i: usize, f: Features) -> Result<isize> {
+    let rest = &raw[i..];
+    if rest.starts_with("<!--") {
+        return Ok(parse_comment(raw, i, f));
+    }
+    match f.marked_sections {
+        MarkedSections::Any if rest.starts_with("<![") => {
+            return parse_marked_section(raw, i, f.base_error)
+        }
+        MarkedSections::CdataOnly if rest.starts_with("<![CDATA[") => {
+            return parse_marked_section(raw, i, f.base_error)
+        }
+        MarkedSections::CdataToClose if rest.starts_with("<![CDATA[") => {
+            return Ok(raw[i + 9..]
+                .find("]]>")
+                .map_or(-1, |off| (i + 9 + off + 3) as isize));
+        }
+        _ => {}
+    }
+    let head = raw.as_bytes().get(i..i + 9);
+    if head.is_some_and(|h| h.eq_ignore_ascii_case(b"<!doctype")) {
+        return Ok(past_gt(raw, i + 9));
+    }
+    Ok(parse_bogus_comment(raw, i))
+}
+
+/// An error `_markupbase` raises: `AssertionError(message)` from 3.10 on, and in 3.9 a call to
+/// `error()`, which `HTMLParser` no longer overrides.
+fn base_error(base: bool, message: String) -> Error {
+    if base {
+        Error::new(
+            ErrorKind::NotImplemented,
+            "subclasses of ParserBase must override error()",
+        )
+    } else {
+        Error::new(ErrorKind::Assertion, message)
+    }
 }
 
 /// `_markupbase.ParserBase._scan_name`: (lower-cased name, end) or `None` at end of buffer.
-fn scan_name(raw: &str, i: usize, declstart: usize) -> Result<Option<(String, usize)>> {
+fn scan_name(raw: &str, i: usize, declstart: usize, base: bool) -> Result<Option<(String, usize)>> {
     if i == raw.len() {
         return Ok(None);
     }
@@ -56,33 +91,27 @@ fn scan_name(raw: &str, i: usize, declstart: usize) -> Result<Option<(String, us
         }
         None => {
             let snippet: String = raw[declstart..].chars().take(20).collect();
-            Err(Error::new(
-                ErrorKind::Assertion,
-                format!("expected name token at {}", py_repr(&snippet)),
-            ))
+            let message = format!("expected name token at {}", py_repr(&snippet));
+            Err(base_error(base, message))
         }
     }
 }
 
 /// `<![`: CDATA, MS Office conditionals and the other SGML marked sections.
-fn parse_marked_section(raw: &str, i: usize) -> Result<isize> {
-    let Some((name, j)) = scan_name(raw, i + 3, i)? else {
+fn parse_marked_section(raw: &str, i: usize, base: bool) -> Result<isize> {
+    let Some((name, j)) = scan_name(raw, i + 3, i, base)? else {
         return Ok(-1);
     };
     let double = match name.as_str() {
         "temp" | "cdata" | "ignore" | "include" | "rcdata" => true,
         "if" | "else" | "endif" => false,
         _ => {
-            return Err(Error::new(
-                ErrorKind::Assertion,
-                format!(
-                    "unknown status keyword {} in marked section",
-                    py_repr(&raw[i + 3..j])
-                ),
-            ))
+            let keyword = py_repr(&raw[i + 3..j]);
+            let message = format!("unknown status keyword {keyword} in marked section");
+            return Err(base_error(base, message));
         }
     };
-    Ok(find_marked_close(raw, i + 3, double).map_or(-1, |(_, end)| end as isize))
+    Ok(marked_close(raw, i + 3, double).map_or(-1, |end| end as isize))
 }
 
 /// `&#(?:[0-9]+|[xX][0-9a-fA-F]+)[^0-9a-fA-F]` at `i`: (end of the name, resume offset).
@@ -106,6 +135,16 @@ pub fn match_charref(raw: &str, i: usize) -> Option<(usize, usize)> {
         return None;
     }
     Some((name_end, if next == b';' { name_end + 1 } else { name_end }))
+}
+
+/// `&#(?:[0-9]|[xX][0-9a-fA-F])` matches at `i`.
+pub fn incomplete_charref(raw: &str, i: usize) -> bool {
+    let b = raw.as_bytes();
+    match b.get(i + 2) {
+        Some(d) if d.is_ascii_digit() => true,
+        Some(b'x' | b'X') => b.get(i + 3).is_some_and(u8::is_ascii_hexdigit),
+        _ => false,
+    }
 }
 
 /// `&([a-zA-Z][-.a-zA-Z0-9]*)[^a-zA-Z0-9]` at `i`, with backtracking over `-` and `.`.
@@ -134,99 +173,6 @@ pub fn match_entityref(raw: &str, i: usize) -> Option<(usize, usize)> {
     }
 }
 
-/// Python `re.IGNORECASE` equality of one character with a lower-case ASCII letter.
-fn ci_eq(c: char, lower: u8) -> bool {
-    c.to_ascii_lowercase() == lower as char
-        || (lower == b's' && c == '\u{17f}')
-        || (lower == b'i' && (c == '\u{130}' || c == '\u{131}'))
-        || (lower == b'k' && c == '\u{212a}')
-}
-
-/// Match `</\s*ELEM\s*>` (case-insensitive) at `p`.
-fn cdata_end_at(raw: &str, p: usize, elem: &str) -> bool {
-    let mut q = skip_space(raw, p + 2);
-    for &l in elem.as_bytes() {
-        match char_at(raw, q) {
-            Some(c) if ci_eq(c, l) => q += c.len_utf8(),
-            _ => return false,
-        }
-    }
-    raw.as_bytes().get(skip_space(raw, q)) == Some(&b'>')
-}
-
-/// Search for the end tag that closes a `<script>`/`<style>` element from `i`.
-pub fn find_cdata_end(raw: &str, i: usize, elem: &str) -> Option<usize> {
-    let b = raw.as_bytes();
-    let mut at = i;
-    while let Some(off) = memchr::memmem::find(&b[at..], b"</") {
-        let p = at + off;
-        if cdata_end_at(raw, p, elem) {
-            return Some(p);
-        }
-        at = p + 1;
-    }
-    None
-}
-
-/// `</\s*([a-zA-Z][-.a-zA-Z0-9:_]*)\s*>` at `i`: (name start, name end, end).
-fn match_endtag(raw: &str, i: usize) -> Option<(usize, usize, usize)> {
-    let b = raw.as_bytes();
-    let start = skip_space(raw, i + 2);
-    if !b.get(start)?.is_ascii_alphabetic() {
-        return None;
-    }
-    let name_end = start
-        + 1
-        + b[start + 1..]
-            .iter()
-            .take_while(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'.' | b':' | b'_'))
-            .count();
-    let gt = skip_space(raw, name_end);
-    (b.get(gt) == Some(&b'>')).then_some((start, name_end, gt + 1))
-}
-
-impl Tokenizer {
-    /// `HTMLParser.parse_endtag`.
-    pub(super) fn parse_endtag(
-        &mut self,
-        raw: &str,
-        i: usize,
-        sink: &mut dyn Sink,
-    ) -> Result<isize> {
-        let Some(off) = raw[i + 1..].find('>') else {
-            return Ok(-1);
-        };
-        let gtpos = i + 1 + off + 1;
-        let Some((start, name_end, _)) = match_endtag(raw, i) else {
-            if self.cdata_elem.is_some() {
-                sink.data(&raw[i..gtpos])?;
-                return Ok(gtpos as isize);
-            }
-            let Some(name_end) = super::scan::tag_name_end(raw, i + 2) else {
-                if raw[i..].starts_with("</>") {
-                    return Ok((i + 3) as isize);
-                }
-                return Ok(parse_bogus_comment(raw, i));
-            };
-            let tag = raw[i + 2..name_end].to_lowercase();
-            let after = super::scan::skip_space_or_lone_slash(raw, name_end);
-            let gt = raw[after..].find('>').map(|o| after + o);
-            sink.end_tag(&tag)?;
-            return Ok(gt.map_or(0, |g| g as isize + 1));
-        };
-        let elem = raw[start..name_end].to_ascii_lowercase();
-        if let Some(cdata) = &self.cdata_elem {
-            if &elem != cdata {
-                sink.data(&raw[i..gtpos])?;
-                return Ok(gtpos as isize);
-            }
-        }
-        sink.end_tag(&elem)?;
-        self.cdata_elem = None;
-        Ok(gtpos as isize)
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -239,5 +185,10 @@ mod tests {
         assert_eq!(match_entityref("&a-b", 0), Some((2, 2)));
         assert_eq!(match_entityref("&copy b", 0), Some((5, 5)));
         assert_eq!(match_entityref("&eacute", 0), None);
+        assert!(incomplete_charref("&#1", 0));
+        assert!(incomplete_charref("&#xa", 0));
+        assert!(!incomplete_charref("&#x", 0));
+        assert!(!incomplete_charref("&#xg", 0));
+        assert!(!incomplete_charref("&#a1", 0));
     }
 }

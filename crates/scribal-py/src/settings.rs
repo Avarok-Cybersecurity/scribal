@@ -5,7 +5,13 @@
 use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::PyTuple;
-use scribal_core::Settings;
+use scribal_core::{Revision, Settings};
+
+/// The parser revision the Python layer chose (one of `PARSER_REVISIONS`).
+pub fn revision_of(name: &str) -> PyResult<Revision> {
+    Revision::from_name(name)
+        .ok_or_else(|| PyValueError::new_err(format!("unknown parser revision {name:?}")))
+}
 
 /// The settings in the order `NAMES` lists them; the Python table must use the same order,
 /// which `scribal._settings` checks when it is imported.

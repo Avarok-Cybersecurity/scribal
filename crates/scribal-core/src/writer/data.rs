@@ -1,10 +1,12 @@
 //! Text events: character data, character references and named entities.
 
 use super::{Force, Writer, NBSP_PLACEHOLDER};
+use crate::error::{Error, ErrorKind, Result};
 use crate::text::chars::{is_space, strip};
 use crate::text::css::dumb_css_parser;
-use crate::text::entities::{html5, parse_num};
+use crate::text::entities::html5;
 use crate::text::escape::escape_md_section;
+use crate::text::pyint;
 use std::collections::HashMap;
 
 /// The names `unifiable` knows, for listing the table.
@@ -96,25 +98,30 @@ pub fn control_replacement(cp: u32) -> Option<u32> {
     })
 }
 
-/// `HTML2Text.charref(name)`.
-pub fn charref(name: &str, unicode_snob: bool) -> String {
-    let num = match name.strip_prefix(['x', 'X']) {
-        Some(hex) => parse_num(hex, 16),
-        None => parse_num(name, 10),
+/// `HTML2Text.charref(name)`: `int()` of the name (hexadecimal after `x`), then the character.
+pub fn charref(name: &str, unicode_snob: bool) -> Result<String> {
+    let num = match name.chars().next() {
+        None => return Err(Error::new(ErrorKind::Index, "string index out of range")),
+        Some('x' | 'X') => pyint::parse(&name[1..], 16)?,
+        Some(_) => pyint::parse(name, 10)?,
     };
-    let mut cp = u32::try_from(num).unwrap_or(u32::MAX);
+    let mut cp = if num.negative {
+        u32::MAX
+    } else {
+        u32::try_from(num.magnitude).unwrap_or(u32::MAX)
+    };
     if let Some(r) = control_replacement(cp) {
         cp = r;
     }
     if !unicode_snob {
         if let Some(s) = unifiable_n(cp) {
-            return s.to_owned();
+            return Ok(s.to_owned());
         }
     }
-    char::from_u32(cp)
+    Ok(char::from_u32(cp)
         .filter(|_| cp != 0)
         .unwrap_or('\u{fffd}')
-        .to_string()
+        .to_string())
 }
 
 /// `HTML2Text.entityref(name)`. `custom` is a changed `config.UNIFIABLE`, used in place of

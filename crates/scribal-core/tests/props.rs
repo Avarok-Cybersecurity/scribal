@@ -160,13 +160,13 @@ proptest! {
     /// Any document under any settings converts or fails with an error; it never panics.
     #[test]
     fn never_panics(html in document(), s in settings()) {
-        let _ = Converter::new(s).handle(&html, None);
+        let _ = Converter::new(s, common::GOLDEN).handle(&html, None);
     }
 
     /// Arbitrary text, including unbalanced markup fragments, never panics either.
     #[test]
     fn arbitrary_text_never_panics(html in "\\PC{0,200}") {
-        let _ = Converter::new(common::defaults()).handle(&html, None);
+        let _ = Converter::new(common::defaults(), common::GOLDEN).handle(&html, None);
     }
 
     /// `handle` is the wrapping pass applied to the raw text from feed, feed(""), finish.
@@ -175,8 +175,8 @@ proptest! {
         let mut s = s;
         s.pad_tables = false;
         let wrap_settings = s.clone();
-        let handled = Converter::new(s.clone()).handle(&html, None);
-        let mut c = Converter::new(s);
+        let handled = Converter::new(s.clone(), common::GOLDEN).handle(&html, None);
+        let mut c = Converter::new(s, common::GOLDEN);
         let staged = c
             .feed(&html, None)
             .and_then(|()| c.feed("", None))

@@ -12,7 +12,7 @@ fn golden_corpus_matches() {
     let mut failures: BTreeMap<String, usize> = BTreeMap::new();
     let mut report = String::new();
     for c in &cases {
-        let mut conv = Converter::new(c.settings.clone());
+        let mut conv = Converter::new(c.settings.clone(), common::GOLDEN);
         let got =
             std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| conv.handle(&c.html, None)));
         let ok = match (&got, &c.out, &c.error) {

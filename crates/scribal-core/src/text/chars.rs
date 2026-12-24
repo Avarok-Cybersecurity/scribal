@@ -1,5 +1,5 @@
 //! Character classes with CPython 3.13 semantics: `str.isspace` (regex `\s`), `str.isalnum`,
-//! regex `\w` and `\d`, generated into `data/` by `scripts/gen-tables.py`.
+//! `str.isprintable`, regex `\w` and `\d`, generated into `data/` by `scripts/gen-tables.py`.
 
 use std::sync::OnceLock;
 
@@ -37,6 +37,20 @@ fn alnum_table() -> &'static [(u32, u32)] {
 fn decimal_table() -> &'static [(u32, u32)] {
     static T: OnceLock<Vec<(u32, u32)>> = OnceLock::new();
     T.get_or_init(|| parse_ranges(include_str!("../../data/decimal.ranges")))
+}
+
+fn nonprintable_table() -> &'static [(u32, u32)] {
+    static T: OnceLock<Vec<(u32, u32)>> = OnceLock::new();
+    T.get_or_init(|| parse_ranges(include_str!("../../data/nonprintable.ranges")))
+}
+
+/// `str.isprintable()` for one character: what `repr()` leaves unescaped.
+#[inline]
+pub fn is_printable(c: char) -> bool {
+    if c.is_ascii() {
+        return (' '..='~').contains(&c);
+    }
+    !in_ranges(nonprintable_table(), c)
 }
 
 /// `str.isspace()`, which is also what `\s` matches in a `str` pattern.
@@ -134,6 +148,7 @@ mod tests {
         assert!(is_space('\x1f') && is_space('\u{3000}') && !is_space('\u{200b}'));
         assert!(is_alnum('é') && is_alnum('中') && is_alnum('²') && !is_alnum('_'));
         assert!(is_word('_') && is_decimal('٣') && !is_decimal('²'));
+        assert!(is_printable('é') && !is_printable('\u{a0}') && !is_printable('\u{200b}'));
         let mut s = String::new();
         collapse_space("a \t\u{a0}b  ", &mut s);
         assert_eq!(s, "a b ");

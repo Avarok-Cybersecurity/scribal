@@ -108,7 +108,9 @@ fn first_write_after_an_empty_pre_in_a_quoted_list() {
     for &(html, width, expected) in CASES {
         let mut s = common::defaults();
         s.body_width = Some(width);
-        let got = Converter::new(s).handle(html, None).expect("conversion");
+        let got = Converter::new(s, common::GOLDEN)
+            .handle(html, None)
+            .expect("conversion");
         if got != expected {
             failures.push(format!(
                 "{html:?} width {width}: got {got:?}, want {expected:?}"
