@@ -104,7 +104,9 @@ impl Writer {
                 }
             }
         }
-        let mut bq = self.quote_prefix(&data, force);
+        // The first write after `<pre>` decides the quote prefix as if it began with the
+        // newline that opens the block, even inside a list, where that newline is dropped.
+        let mut bq = self.quote_prefix(if opening { "\n" } else { &data }, force);
         if self.pre {
             bq.push_str(&self.pre_line_indent());
             self.pre_prefix.clone_from(&bq);

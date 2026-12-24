@@ -56,7 +56,6 @@ output.
 
 ## Behaviour not matched
 
-One input shape is known to differ. It was found by fuzzing and is not in the golden corpus or
-the upstream suite. An empty `<pre>` inside a list inside a block quote, followed by a nested
-block quote, as in `<blockquote>x<ul><pre></pre><blockquote>`, gives the break
-`'\n>\n>'`. html2text gives `'\n> \n> '`.
+No output difference is known. The last one fuzzing found was fixed:
+`<blockquote>x<ul><pre></pre><blockquote>`, an empty `<pre>` in a list in a block quote.
+`crates/scribal-core/tests/pre_in_quoted_list.rs` keeps that family as regression cases.

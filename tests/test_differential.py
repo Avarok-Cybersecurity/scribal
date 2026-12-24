@@ -5,6 +5,7 @@ without it these tests are skipped. Documents, settings and widths are random, a
 are compared byte for byte.
 """
 
+import os
 import random
 from typing import Any, Callable, Dict, List
 
@@ -19,8 +20,10 @@ if oracle.HTML2Text is scribal.HTML2Text or oracle.__version__ != (2025, 4, 15):
 
 from hypothesis import HealthCheck, given, settings as hsettings, strategies as st  # noqa: E402
 
-CASES_PER_CHUNK = 500
 CHUNKS = 8
+# The number of seeded documents compared; 4,000 keeps CI quick, and a larger budget
+# (SCRIBAL_DIFF_CASES=20000) is a deeper search for new differences.
+CASES_PER_CHUNK = int(os.environ.get("SCRIBAL_DIFF_CASES", "4000")) // CHUNKS
 
 
 def convert(module: Any, html: str, chosen: Dict[str, Any], width: int) -> str:
