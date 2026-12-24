@@ -9,7 +9,7 @@ rust-version = "1.82"
 license = "MIT OR Apache-2.0"
 authors = ["Thomas Braun"]
 repository = "https://github.com/Avarok-Cybersecurity/scribal"
-homepage = "https://scribal.avarok.net/"
+homepage = "https://scribal.avarok.net"
 
 [profile.release]
 lto = "fat"

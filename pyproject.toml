@@ -30,9 +30,9 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://scribal.avarok.net/"
+Homepage = "https://scribal.avarok.net"
 Repository = "https://github.com/Avarok-Cybersecurity/scribal"
-Documentation = "https://scribal.avarok.net/"
+Documentation = "https://scribal.avarok.net"
 Issues = "https://github.com/Avarok-Cybersecurity/scribal/issues"
 
 [project.scripts]

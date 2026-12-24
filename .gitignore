@@ -1,9 +1,9 @@
-/target
-**/target
-Cargo.lock.bak
-.DS_Store
-site/node_modules
-site/dist
 __pycache__/
-*.so
+.DS_Store
 .venv/
+*.so
+**/target
+/target
+Cargo.lock.bak
+site/dist
+site/node_modules
