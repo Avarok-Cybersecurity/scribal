@@ -1,0 +1,62 @@
+# REFRESH — pypi:html2text
+
+Project name **scribal** (PyPI `scribal`, repo Avarok-Cybersecurity/scribal, site scribal.avarok.net).
+Chosen through /auto-refresh-software on 2026-12-24 (shortlist-2026-12-24.md #4, picked over
+dtoa-short for direct reach); run by a software-refresher agent.
+
+## Target facts (phase 0, 2026-12-24)
+- PyPI `html2text` 2025.4.15, LICENSE file GPL-3.0-or-later (vetting read the licence file).
+- Reach: 15.9M downloads/month (vetting, 2026-12-24); scan.mjs 13.1M.
+- Pure Python on the standard library's `html.parser` (PSF licence, permissive) and `textwrap`.
+- Public API (vetting, docs only): `html2text.html2text(html, baseurl, bodywidth)`, class
+  `HTML2Text` with about 73 public settings, a CLI with about 36 flags.
+- Test suite: 74 `.html` inputs with expected `.md` outputs; runnable black-box in CI from a
+  pinned fetch, never committed, never read by implementers.
+- Black-box speed (vetting, Apple M3 Max): 4.8-11.5 MB/s on 0.8-3 MB real pages; about half the
+  time is in the stdlib tokenizer.
+
+**Phase 0 gate: GO.** Mechanism: a Rust port of the (permissive, PSF) `html.parser` tokenizer
+and a Rust writer reproducing html2text's output rules from the clean-room spec, exposed to
+Python through PyO3; no per-token Python objects. Predicted 5-15× single-threaded on real pages;
+a batch API can add threads.
+
+## Licence verdict (phase 1)
+GPL-3.0-or-later (strong copyleft) → **full clean room** (references/clean-room.md §1).
+- Spec agent: a separate Opus agent (dirty side) writes docs/spec/ + SOURCES.md from html2text's
+  docs, README, ChangeLog, issues, type information and black-box behaviour of the installed
+  package. It reads no implementation or test source.
+- Implementer: this agent and its implementation subagents (clean side) use docs/spec/, the HTML
+  standards, and permissive references: CPython's `html/parser.py`, `_markupbase.py`,
+  `html/entities.py` and `textwrap.py` (PSF-2.0). Never html2text's repository, sdist, wheel or
+  site-packages files, nor its tests.
+- html2text's test suite runs only in CI from a pinned fetch; implementers see pass/fail and
+  assertion diffs of our output only.
+
+## Phase 2 — name (2026-12-24)
+| Candidate | PyPI | crates.io | repo | subdomain | note |
+|---|---|---|---|---|---|
+| quill, sieve, prosaic, quire | taken | taken | free | none | |
+| markwell, marksmith, tomark | taken | free | free | none | |
+| plaintext, scrivo | free | taken | free | none | |
+| inkdown, htmark, downmark, mdlift, glyphdown | free | free | free | none | weaker |
+| **scribal** | free | free | free | none | chosen: a scribe copying a page into plain text; web search: no software of that name |
+No name resembling "html2text" (clean-room.md §3).
+
+## Phase 2 — brand (2026-12-24)
+Mark: an HTML chevron `<` in the shared purple, then a heading bar (accent) and two body lines
+(purple): markup becoming plain structured text. scripts/brand-mark.mjs from assets/palette.json;
+viewed at 16 and 256 px. og-image by scripts/brand-og.mjs, checked visually.
+Accent: fuchsia, light #a21caf / dark #f0abfc (distinct from every sibling, incl. tinto's blue).
+contrastTable: 140 rows, 0 failing, assertContrast ok; accent minimum light 5.49:1
+(glass/orb1), dark 6.85:1 (glass/orb2).
+
+## Gates
+| Phase | Gate | State | Evidence |
+|---|---|---|---|
+| 0 | mechanism + small API | green | this file |
+| 1 | licence verdict; spec before code | in progress | spec agent running |
+| 2 | name free; contrast passes | green | above; assets/ |
+
+## Roles
+- Spec agent: separate Opus agent (dirty side). Disclosed in docs/spec/SOURCES.md: early uncaught tracebacks printed a few html2text source lines to the spec agent's terminal; the spec uses only exception types and messages, and the harness was changed to print only those. The implementer never saw them.
+- Implementer: software-refresher (clean side).
