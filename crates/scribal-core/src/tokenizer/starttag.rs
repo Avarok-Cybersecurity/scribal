@@ -3,7 +3,7 @@
 
 use super::locate::{locate_starttag_end, locate_tag_end};
 use super::scan::{
-    attr_name_end, attr_value, skip_tag_name, skip_ws_or_lone_slash, LEGACY, WHATWG,
+    attr_name_end, attr_value, skip_tag_name, skip_ws_or_lone_slash, Lexis, LEGACY, WHATWG,
 };
 use super::{Attr, Cdata, RawText, Sink, Tokenizer};
 use crate::error::Result;
@@ -114,6 +114,38 @@ fn attr_value_text(raw: &str, span: (usize, usize), html5_refs: bool) -> Cow<'_,
     }
 }
 
+/// `tagfind_tolerant` and the `attrfind_tolerant` loop of `parse_starttag` up to `endpos`:
+/// the lower-cased tag, its attributes, and where the loop stopped.
+fn scan_attrs<L: Lexis>(
+    raw: &str,
+    i: usize,
+    endpos: usize,
+    html5_refs: bool,
+    lx: L,
+) -> (Cow<'_, str>, Vec<Attr<'_>>, usize) {
+    let name_end = skip_tag_name(raw, i + 2, lx);
+    let tag = lower(&raw[i + 1..name_end]);
+    let mut k = skip_ws_or_lone_slash(raw, name_end, lx);
+    let mut attrs: Vec<Attr<'_>> = Vec::new();
+    while k < endpos {
+        let Some(name_end) = attr_name_end(raw, k, lx) else {
+            break;
+        };
+        let name = lower(&raw[k..name_end]);
+        let mut m = name_end;
+        let value = match attr_value(raw, name_end, lx) {
+            Some((end, span)) => {
+                m = end;
+                Some(attr_value_text(raw, span, html5_refs))
+            }
+            None => None,
+        };
+        attrs.push((name, value));
+        k = skip_ws_or_lone_slash(raw, m, lx);
+    }
+    (tag, attrs, k)
+}
+
 impl Tokenizer {
     /// `HTMLParser.parse_starttag`: returns the end offset, or -1 when incomplete.
     pub(super) fn parse_starttag(
@@ -123,37 +155,20 @@ impl Tokenizer {
         sink: &mut dyn Sink,
     ) -> Result<isize> {
         let f = self.features;
-        let (endpos, lx) = if f.whatwg_tags {
+        let (endpos, (tag, attrs, k)) = if f.whatwg_tags {
             match locate_tag_end(raw, i + 1) {
-                Some(end) => (end, WHATWG),
+                Some(end) => (end, scan_attrs(raw, i, end, f.html5_attr_refs, WHATWG)),
                 None => return Ok(-1),
             }
         } else {
             match check_for_whole_start_tag(raw, i, f.comma_after_value) {
                 end if end < 0 => return Ok(end),
-                end => (end as usize, LEGACY),
+                end => {
+                    let end = end as usize;
+                    (end, scan_attrs(raw, i, end, f.html5_attr_refs, LEGACY))
+                }
             }
         };
-        let name_end = skip_tag_name(raw, i + 2, lx);
-        let tag = lower(&raw[i + 1..name_end]);
-        let mut k = skip_ws_or_lone_slash(raw, name_end, lx);
-        let mut attrs: Vec<Attr<'_>> = Vec::new();
-        while k < endpos {
-            let Some(name_end) = attr_name_end(raw, k, lx) else {
-                break;
-            };
-            let name = lower(&raw[k..name_end]);
-            let mut m = name_end;
-            let value = match attr_value(raw, name_end, lx) {
-                Some((end, span)) => {
-                    m = end;
-                    Some(attr_value_text(raw, span, f.html5_attr_refs))
-                }
-                None => None,
-            };
-            attrs.push((name, value));
-            k = skip_ws_or_lone_slash(raw, m, lx);
-        }
         let end = strip(&raw[k.min(endpos)..endpos]);
         if end != ">" && end != "/>" {
             sink.data(&raw[i..endpos])?;

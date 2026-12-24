@@ -5,37 +5,43 @@
 
 use crate::text::chars::is_space;
 
-/// The character classes one revision's tag patterns are written with.
-#[derive(Clone, Copy, Debug)]
-pub struct Lexis {
-    /// Whitespace is `[\t\n\r\f ]`, not `\s`.
-    html_space: bool,
+/// The character classes one revision's tag patterns are written with. Each is a type, so the
+/// scanning code is compiled once per pattern family with the classes inlined.
+pub trait Lexis: Copy {
     /// A tag name stops at NUL (`[^\t\n\r\f />\x00]*`).
-    nul_ends_name: bool,
+    const NUL_ENDS_NAME: bool;
     /// The value indicator is `=+`, not `=`.
-    multi_eq: bool,
+    const MULTI_EQ: bool;
+    /// What the patterns' whitespace class matches.
+    fn ws(c: char) -> bool;
 }
 
-pub const LEGACY: Lexis = Lexis {
-    html_space: false,
-    nul_ends_name: true,
-    multi_eq: true,
-};
+/// `\s` (Unicode whitespace), `=+`, names stop at NUL.
+#[derive(Clone, Copy, Debug)]
+pub struct Legacy;
 
-pub const WHATWG: Lexis = Lexis {
-    html_space: true,
-    nul_ends_name: false,
-    multi_eq: false,
-};
+/// `[\t\n\r\f ]`, a single `=`.
+#[derive(Clone, Copy, Debug)]
+pub struct Whatwg;
 
-impl Lexis {
+pub const LEGACY: Legacy = Legacy;
+pub const WHATWG: Whatwg = Whatwg;
+
+impl Lexis for Legacy {
+    const NUL_ENDS_NAME: bool = true;
+    const MULTI_EQ: bool = true;
     #[inline]
-    pub fn ws(self, c: char) -> bool {
-        if self.html_space {
-            matches!(c, '\t' | '\n' | '\r' | '\x0c' | ' ')
-        } else {
-            is_space(c)
-        }
+    fn ws(c: char) -> bool {
+        is_space(c)
+    }
+}
+
+impl Lexis for Whatwg {
+    const NUL_ENDS_NAME: bool = false;
+    const MULTI_EQ: bool = false;
+    #[inline]
+    fn ws(c: char) -> bool {
+        matches!(c, '\t' | '\n' | '\r' | '\x0c' | ' ')
     }
 }
 
@@ -63,38 +69,38 @@ pub fn skip_while(s: &str, mut i: usize, pred: impl Fn(char) -> bool) -> usize {
 
 /// `\s*` (or `[\t\n\r\f ]*`).
 #[inline]
-pub fn skip_ws(s: &str, i: usize, lx: Lexis) -> usize {
-    skip_while(s, i, |c| lx.ws(c))
+pub fn skip_ws<L: Lexis>(s: &str, i: usize, _: L) -> usize {
+    skip_while(s, i, |c| L::ws(c))
 }
 
 /// `[\s/]*` (or `[\t\n\r\f /]*`).
 #[inline]
-pub fn skip_ws_or_slash(s: &str, i: usize, lx: Lexis) -> usize {
-    skip_while(s, i, |c| c == '/' || lx.ws(c))
+pub fn skip_ws_or_slash<L: Lexis>(s: &str, i: usize, _: L) -> usize {
+    skip_while(s, i, |c| c == '/' || L::ws(c))
 }
 
 /// `(?:\s|/(?!>))*` (or with `[\t\n\r\f ]`).
-pub fn skip_ws_or_lone_slash(s: &str, mut i: usize, lx: Lexis) -> usize {
+pub fn skip_ws_or_lone_slash<L: Lexis>(s: &str, mut i: usize, _: L) -> usize {
     let b = s.as_bytes();
     loop {
         match char_at(s, i) {
             Some('/') if b.get(i + 1) != Some(&b'>') => i += 1,
-            Some(c) if lx.ws(c) => i += c.len_utf8(),
+            Some(c) if L::ws(c) => i += c.len_utf8(),
             _ => return i,
         }
     }
 }
 
 /// The tag-name tail, `[^\t\n\r\f />\x00]*` (or without `\x00`).
-pub fn skip_tag_name(s: &str, i: usize, lx: Lexis) -> usize {
+pub fn skip_tag_name<L: Lexis>(s: &str, i: usize, _: L) -> usize {
     skip_while(s, i, |c| {
         !matches!(c, '\t' | '\n' | '\r' | '\x0c' | ' ' | '/' | '>')
-            && !(lx.nul_ends_name && c == '\0')
+            && !(L::NUL_ENDS_NAME && c == '\0')
     })
 }
 
 /// `[a-zA-Z]` and the tag-name tail at `i`: the end of the tag name, if one starts here.
-pub fn tag_name_end(s: &str, i: usize, lx: Lexis) -> Option<usize> {
+pub fn tag_name_end<L: Lexis>(s: &str, i: usize, lx: L) -> Option<usize> {
     match s.as_bytes().get(i) {
         Some(c) if c.is_ascii_alphabetic() => Some(skip_tag_name(s, i + 1, lx)),
         _ => None,
@@ -104,11 +110,11 @@ pub fn tag_name_end(s: &str, i: usize, lx: Lexis) -> Option<usize> {
 /// The value group of `attrfind_tolerant` and the tag-end patterns, with the regex engine's
 /// backtracking: `\s*=+\s*('[^']*'|"[^"]*"|(?!['"])[^>\s]*)`, or `[\t\n\r\f ]*=[\t\n\r\f ]*...`.
 /// Returns (end, value span) when it matches at `i`.
-pub fn attr_value(s: &str, i: usize, lx: Lexis) -> Option<(usize, (usize, usize))> {
+pub fn attr_value<L: Lexis>(s: &str, i: usize, lx: L) -> Option<(usize, (usize, usize))> {
     let b = s.as_bytes();
     let eq_start = skip_ws(s, i, lx);
     let eqs = b[eq_start..].iter().take_while(|&&c| c == b'=').count();
-    let eq_end = eq_start + if lx.multi_eq { eqs } else { eqs.min(1) };
+    let eq_end = eq_start + if L::MULTI_EQ { eqs } else { eqs.min(1) };
     if eq_end == eq_start {
         return None;
     }
@@ -129,11 +135,11 @@ pub fn attr_value(s: &str, i: usize, lx: Lexis) -> Option<(usize, (usize, usize)
     None
 }
 
-fn bare_value_end(s: &str, i: usize, lx: Lexis) -> usize {
-    skip_while(s, i, |c| c != '>' && !lx.ws(c))
+fn bare_value_end<L: Lexis>(s: &str, i: usize, _: L) -> usize {
+    skip_while(s, i, |c| c != '>' && !L::ws(c))
 }
 
-fn value_at(s: &str, v: usize, lx: Lexis) -> Option<(usize, usize)> {
+fn value_at<L: Lexis>(s: &str, v: usize, lx: L) -> Option<(usize, usize)> {
     match s.as_bytes().get(v) {
         Some(&q @ (b'\'' | b'"')) => {
             memchr::memchr(q, &s.as_bytes()[v + 1..]).map(|off| (v, v + 1 + off + 1))
@@ -143,18 +149,18 @@ fn value_at(s: &str, v: usize, lx: Lexis) -> Option<(usize, usize)> {
 }
 
 /// `(?<=['"\s/])[^\s/>][^\s/=>]*` at `i` (or with `[\t\n\r\f ]`): the end of an attribute name.
-pub fn attr_name_end(s: &str, i: usize, lx: Lexis) -> Option<usize> {
+pub fn attr_name_end<L: Lexis>(s: &str, i: usize, _: L) -> Option<usize> {
     let before = char_before(s, i)?;
-    if !(before == '\'' || before == '"' || before == '/' || lx.ws(before)) {
+    if !(before == '\'' || before == '"' || before == '/' || L::ws(before)) {
         return None;
     }
     let first = char_at(s, i)?;
-    if first == '/' || first == '>' || lx.ws(first) {
+    if first == '/' || first == '>' || L::ws(first) {
         return None;
     }
     let j = i + first.len_utf8();
     Some(skip_while(s, j, |c| {
-        !matches!(c, '/' | '=' | '>') && !lx.ws(c)
+        !matches!(c, '/' | '=' | '>') && !L::ws(c)
     }))
 }
 

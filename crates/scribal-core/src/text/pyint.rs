@@ -42,6 +42,12 @@ fn ascii_form(s: &str) -> Option<Vec<u8>> {
 }
 
 fn digits_of(s: &str, base: u32) -> Option<PyInt> {
+    if !s.is_empty() && s.bytes().all(|b| char::from(b).is_digit(base)) {
+        return Some(PyInt {
+            negative: false,
+            magnitude: fold(s.bytes().map(char::from), base)?,
+        });
+    }
     let form = ascii_form(s)?;
     let text = std::str::from_utf8(&form).ok()?.trim_matches(' ');
     let (negative, mut rest) = match text.as_bytes().first() {
@@ -54,22 +60,35 @@ fn digits_of(s: &str, base: u32) -> Option<PyInt> {
             rest = r.strip_prefix('_').unwrap_or(r);
         }
     }
-    let mut magnitude = 0u64;
+    // One `_` may separate two digits.
     let mut prev_digit = false;
+    let mut digits = Vec::with_capacity(rest.len());
     for c in rest.chars() {
         if c == '_' && prev_digit {
             prev_digit = false;
             continue;
         }
-        let d = c.to_digit(base)?;
-        magnitude = magnitude
-            .saturating_mul(u64::from(base))
-            .saturating_add(u64::from(d));
+        c.to_digit(base)?;
+        digits.push(c);
         prev_digit = true;
     }
-    prev_digit.then_some(PyInt {
+    if !prev_digit {
+        return None;
+    }
+    Some(PyInt {
         negative,
-        magnitude,
+        magnitude: fold(digits.into_iter(), base)?,
+    })
+}
+
+/// The value of digits already known to be valid in `base`, saturated.
+fn fold(mut digits: impl Iterator<Item = char>, base: u32) -> Option<u64> {
+    digits.try_fold(0u64, |acc, c| {
+        let d = c.to_digit(base)?;
+        Some(
+            acc.saturating_mul(u64::from(base))
+                .saturating_add(u64::from(d)),
+        )
     })
 }
 
