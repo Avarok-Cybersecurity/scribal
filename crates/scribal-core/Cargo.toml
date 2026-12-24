@@ -1,0 +1,21 @@
+[package]
+name = "scribal-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Pure Rust core of scribal: an HTML tokenizer and a Markdown-structured text writer with the output of html2text 2025.4.15."
+readme = "../../README.md"
+keywords = ["html", "markdown", "html2text", "converter", "text"]
+categories = ["text-processing", "parser-implementations"]
+include = ["src/**/*.rs", "data/*", "Cargo.toml", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
+
+[dependencies]
+memchr = "2"
+
+[dev-dependencies]
+proptest = "1"
+serde_json = "1"

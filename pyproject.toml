@@ -1,0 +1,48 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "scribal"
+version = "0.1.0"
+description = "Fast HTML to Markdown in Rust: a drop-in for html2text 2025.4.15 with byte-identical output"
+requires-python = ">=3.9"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "THIRD-PARTY-NOTICES.md"]
+authors = [{ name = "Thomas Braun" }]
+keywords = ["html", "markdown", "html2text", "html-to-markdown", "text-extraction", "llm", "rag", "rust"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Rust",
+    "Topic :: Text Processing :: Markup :: HTML",
+    "Topic :: Text Processing :: Markup :: Markdown",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://scribal.avarok.net"
+Repository = "https://github.com/Avarok-Cybersecurity/scribal"
+Documentation = "https://scribal.avarok.net"
+Issues = "https://github.com/Avarok-Cybersecurity/scribal/issues"
+
+[project.scripts]
+scribal = "scribal.cli:main"
+
+[tool.maturin]
+manifest-path = "crates/scribal-py/Cargo.toml"
+python-source = "python"
+module-name = "scribal._scribal"
+features = ["pyo3/extension-module"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

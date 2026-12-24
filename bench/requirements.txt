@@ -1,0 +1,8 @@
+# Contenders and their dependencies, pinned exactly. scribal itself is installed from this
+# checkout (maturin build --release, then pip install the wheel).
+html2text==2025.4.15
+markdownify==1.2.4
+beautifulsoup4==4.15.0
+soupsieve==4.1.6
+typing_extensions==4.16.0
+html-to-markdown==4.1.1

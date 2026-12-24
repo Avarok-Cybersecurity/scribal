@@ -1,8 +1,8 @@
 # REFRESH — pypi:html2text
 
 Project name **scribal** (PyPI `scribal`, repo Avarok-Cybersecurity/scribal, site scribal.avarok.net).
-Chosen through /auto-refresh-software on 2026-12-24 (shortlist-2026-12-24.md #4, picked over
-dtoa-short for direct reach); run by a software-refresher agent.
+Started 2026-12-24: chosen for its direct reach (15.9M downloads a month) and a measurable speed
+thesis.
 
 ## Target facts (phase 0, 2026-12-24)
 - PyPI `html2text` 2025.4.15, LICENSE file GPL-3.0-or-later (vetting read the licence file).
@@ -54,9 +54,28 @@ contrastTable: 140 rows, 0 failing, assertContrast ok; accent minimum light 5.49
 | Phase | Gate | State | Evidence |
 |---|---|---|---|
 | 0 | mechanism + small API | green | this file |
-| 1 | licence verdict; spec before code | in progress | spec agent running |
+| 1 | licence verdict; spec before code | green | spec PR #1 merged (25d6514) before any code; 3,731 golden + 70 CLI cases, 196-test upstream suite located |
 | 2 | name free; contrast passes | green | above; assets/ |
+| 3 | design written before code | green | docs/DESIGN.md, docs/design/03-speed.md (implementer's first input) |
+| 4-5 | TDD build; fidelity | green | golden 3,731/3,731, CLI 70/70, 3,824 pytest, 35 Rust tests, upstream suite 196 passed (re-run by me on a fresh wheel); differential 24,000 docs + 433,920 exhaustive short sequences, 0 differences; one fuzz mismatch fixed in 79836ec |
+| 6 | beat target 1T and MT, same output | green | wikipedia 15.81x (1T), 51.05x (4T), 117.50x (16T) vs html2text 2025.4.15; bench/results/2026-12-24-apple-m3-max.jsonl; equality checked before timing |
+| 7 | repo filled out | in progress | README, community files, release.yml, site (115 site tests, build ok) |
 
 ## Roles
 - Spec agent: separate Opus agent (dirty side). Disclosed in docs/spec/SOURCES.md: early uncaught tracebacks printed a few html2text source lines to the spec agent's terminal; the spec uses only exception types and messages, and the harness was changed to print only those. The implementer never saw them.
-- Implementer: software-refresher (clean side).
+- Implementer: the lead agent and its implementation subagents (clean side).
+
+## Negative controls
+16 recorded in docs/design/04-proof.md plus the pre-in-quoted-list regression (79836ec).
+
+## Release route
+PyPI trusted publishing via release.yml (environment `pypi`, v* tags). A brand-new PyPI project
+needs a pending publisher, which only the owner can add (registries.md): owner launch list.
+
+## Decision (2026-12-24): parser revision follows the interpreter
+CI (CPython 3.13.18) found that html2text's output depends on the interpreter's stdlib
+html.parser, which CPython changed in 3.13.4/.6/.8/.10/.18 and in backports to 3.9-3.12. On 3.13.11,
+731 of 4,000 random documents differ from 3.13.3 behaviour, and html2text itself disagrees with 44
+of its own 3.13.3 golden cases. Decision: scribal ports each PSF html.parser revision and selects it
+by sys.version_info (one table), so it matches html2text on the interpreter it runs on; goldens stay
+pinned to 3.13.3; the differential runs on the newest patch of every supported line.

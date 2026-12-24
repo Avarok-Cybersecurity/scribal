@@ -1,0 +1,18 @@
+scribal
+Copyright 2026 Thomas Braun
+
+Licensed under either of the Apache License, Version 2.0 (LICENSE-APACHE) or the MIT
+licence (LICENSE-MIT), at your option.
+
+scribal is an independent implementation of the public interface of the Python package
+html2text 2025.4.15. It was written in a clean room from a behavioural specification
+(docs/spec/, produced by black-box observation and the package's documentation), the WHATWG
+HTML Standard, and the Python Software Foundation's CPython standard library (PSF-2.0):
+the 3.13.3 modules html/entities.py, textwrap.py and urllib/parse.py, and html/parser.py and
+_markupbase.py in each revision CPython 3.9 to 3.15 shipped. Parts of these are ported to
+Rust. Those ports are listed, with the PSF licence
+text, in THIRD-PARTY-NOTICES.md.
+
+scribal contains no code from html2text (GPL-3.0-or-later) or from any other copyleft
+work; neither html2text's source nor its tests were read. html2text was used only as a
+black-box oracle in differential tests and benchmarks.

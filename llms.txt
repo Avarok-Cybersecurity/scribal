@@ -1,0 +1,38 @@
+# scribal
+
+> scribal converts HTML into plain text that is also Markdown (headings, emphasis, links or
+> reference links, lists, pipe tables, re-wrapped paragraphs). It is a drop-in replacement
+> for the Python package html2text 2025.4.15: the same html2text() function, HTML2Text class
+> and 35 settings, config/utils/elements modules, command-line flags and output.
+> html2text's own test suite (196 tests) passes unmodified against it. It is an independent
+> implementation with a Rust core.
+
+Package: scribal; PyPI https://pypi.org/project/scribal/
+Version: 0.1.0
+License: MIT OR Apache-2.0
+Repository: https://github.com/Avarok-Cybersecurity/scribal
+Website: https://scribal.avarok.net
+Published by: Avarok Cybersecurity (https://github.com/Avarok-Cybersecurity)
+Python: CPython 3.9 or newer; Linux, macOS, Windows wheels; no runtime dependencies
+
+## Migrating from html2text
+
+Change the import; nothing else.
+
+    import scribal as html2text   # was: import html2text
+
+The command is `scribal` instead of `html2text`, with the same flags. Differences a caller can
+notice are listed in docs/COMPAT.md (version attributes, the command name, internal converter
+state, run-time edits to config regular expressions).
+
+## Speed (Apple M3 Max, Python 3.13.3, median of 5 processes)
+
+- real Wikipedia articles: 166 MB/s vs html2text 2025.4.15 10.5 MB/s (15.8x, 1 thread);
+  4 threads 51x; 16 threads 117x (html2text stays on one core; scribal releases the GIL)
+- text-heavy document: 13.7x; 20,000 reference-style links: 16 ms vs 11 s
+- many tiny fragments: 3.6x vs html2text; html-to-markdown 4.1.1 is faster there (0.70x)
+
+## Docs
+
+- https://scribal.avarok.net/docs/compat/ — item-by-item compatibility
+- https://scribal.avarok.net/docs/design/ — design, proof plan, benchmark method
