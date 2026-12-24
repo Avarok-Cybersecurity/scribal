@@ -18,11 +18,17 @@ with no mocks.
 
 ## The core
 
-- **Tokenizer** (`tokenizer/`): a port of CPython 3.13.3's `html/parser.py` and
-  `_markupbase.py` with `convert_charrefs=False`. It works over byte offsets in the input
-  `&str` and uses `memchr` to find `<` and `&`. Like the original, it handles partial input
-  at `feed` and flushes it at `close`. It calls a `Sink` for each start tag, end tag, data,
-  character reference and entity reference, so no token objects are allocated.
+- **Tokenizer** (`tokenizer/`): a port of CPython's `html/parser.py` and `_markupbase.py`
+  with `convert_charrefs=False`. CPython changed the module in patch releases, and html2text's
+  output follows whichever one runs it, so the port covers every distinct revision from 3.9.0
+  to 3.15 in one implementation. `Revision` (`revision.rs`) names each one and lists its
+  `Features`: WHATWG tag and comment scanning, how `<![` opens, raw-text elements, references
+  at the end of input, the held-back `feed`. The scanning code branches on those flags; the
+  tag patterns that differ only in their whitespace class share one implementation through
+  `Lexis` (`scan.rs`). The tokenizer works over byte offsets in the input `&str` and uses
+  `memchr` to find `<` and `&`. Like the original, it handles partial input at `feed` and
+  flushes it at `close`. It calls a `Sink` for each start tag, end tag, data, character
+  reference and entity reference, so no token objects are allocated.
 - **Writer** (`writer/`): html2text's rendering behaviour as one state machine over the
   `Sink` events. Its parts are blocks and breaks (`emit.rs`), inline marks (`inline.rs`),
   lists (`lists.rs`), `<pre>` (`pre.rs`), links and images (`links.rs`), tables
@@ -32,8 +38,11 @@ with no mocks.
   them costs constant time per link and 20,000 links stay linear.
 - **Text passes** (`text/`): the wrapping pass, a port of CPython's `textwrap` behaviour used
   by html2text's wrapping; Markdown escaping; table padding; entity tables (generated from
-  `html/entities.py` by `scripts/gen-tables.py`); `str.isspace`, `isalnum` and `isdecimal`
-  ranges for Unicode 15.1; and `urljoin`, a port of `urllib.parse`.
+  `html/entities.py` by `scripts/gen-tables.py`); `str.isspace`, `isalnum`, `isdecimal` and
+  `isprintable` ranges for Unicode 15.1; `int()` of a string, with the interpreter's digit
+  limit, and an unbounded decimal integer for list numbers (`pyint.rs`, `intlimit.rs`,
+  `bigdec.rs`); and
+  `urljoin`, a port of `urllib.parse`.
 
 ## The extension module
 
@@ -52,7 +61,9 @@ order. A Python exception raised in the callback goes back to the caller unchang
 ## The Python package
 
 `HTML2Text` subclasses `html.parser.HTMLParser` for its type and inherited methods.
-`handle()` is a single call into Rust: tokenize, write, wrap and pad. `feed`, `close` and
+`handle()` is a single call into Rust: tokenize, write, wrap and pad. `_parser` maps
+`sys.version_info` to the tokenizer revision with one table. Each `HTML2Text` passes that
+revision to its `Core`, and import fails if the table names a revision the extension lacks. `feed`, `close` and
 `finish` map one-to-one onto core methods. `utils` functions call core helpers. `config`
 holds html2text's constants. `cli` builds the argparse parser from the option table in
 `_cli_options.py`, so the help text and its order match html2text's.
