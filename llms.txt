@@ -13,7 +13,7 @@ License: MIT OR Apache-2.0
 Repository: https://github.com/Avarok-Cybersecurity/scribal
 Website: https://scribal.avarok.net
 Published by: Avarok Cybersecurity (https://github.com/Avarok-Cybersecurity)
-Python: CPython 3.9 or newer; Linux, macOS, Windows wheels; no runtime dependencies
+Python: CPython 3.9 or newer; Linux, macOS, Windows wheels; installs no other package, 5 crates compiled into the wheel
 
 ## Migrating from html2text
 

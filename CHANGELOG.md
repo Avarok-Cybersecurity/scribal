@@ -6,6 +6,11 @@ All notable changes to scribal are recorded here. The format follows
 
 ## [Unreleased]
 
+### Documentation
+
+- Every shown install line pins the exact version, and [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) counts the
+  dependencies on all levels beside those of html2text. CI checks the pins.
+
 ## [0.1.1] - 2026-12-24
 
 ### Changed

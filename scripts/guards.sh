@@ -20,5 +20,6 @@ done
 if git grep -n unsafe -- 'crates/*.rs' | grep -v -E '^crates/scribal-(core|py)/src/lib\.rs:[0-9]+:#!\[forbid\(unsafe_code\)\]$'; then
   fail "" "unsafe (code or lint attribute) appears in crate sources outside the forbid lines"
 fi
+bash scripts/check-pins.sh || offenders=$((offenders + 1))
 [ "$offenders" -eq 0 ] || { echo "${offenders} guard failure(s)"; exit 1; }
 echo "guards: all clear"
