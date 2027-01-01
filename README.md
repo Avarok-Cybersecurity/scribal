@@ -47,7 +47,7 @@ table below and in the raw JSON lines.
 ## Quick start
 
 ```sh
-pip install scribal-md
+pip install scribal-md==0.1.1
 ```
 
 The package is `scribal-md` on PyPI; the module it installs is `scribal`.
@@ -75,7 +75,8 @@ Change the import; nothing else:
 + import scribal as html2text
 ```
 
-In `requirements.txt`, replace `html2text==2025.4.15` with `scribal-md==0.1.1`. The command is `scribal` instead of
+In `requirements.txt`, replace `html2text==2025.4.15` with `scribal-md==0.1.1`.
+The pin is exact, so no later version reaches you before you choose it. The command is `scribal` instead of
 `html2text`, with the same flags. Item-by-item status, including the few documented differences (version attributes,
 the command name, internal converter state): [docs/COMPAT.md](docs/COMPAT.md).
 
@@ -110,12 +111,12 @@ Machine: Apple M3 Max, 16 cores, 64 GB, Darwin 27.2.0 arm64, Python 3.13.3. Each
 
 ### How it compares
 
-| library | version measured | API | licence | how it converts |
-|---|---|---|---|---|
-| **scribal** | 0.1.0 | html2text 2025.4 | MIT OR Apache-2.0 | Rust tokenizer and writer, one call per document, GIL released |
-| html2text | 2025.4.15 | html2text | GPL-3.0-or-later | pure Python on `html.parser`, a handler call per tag |
-| markdownify | 1.2.4 | its own | MIT | BeautifulSoup tree, then a Python walk |
-| html-to-markdown | 4.1.1 | its own | MIT | Rust core; different output rules |
+| library | version measured | API | licence | how it converts | [dependencies](docs/DEPENDENCIES.md), all levels |
+|---|---|---|---|---|---:|
+| **scribal** | 0.1.0 | html2text 2025.4 | MIT OR Apache-2.0 | Rust tokenizer and writer, one call per document, GIL released | 5, all inside the wheel |
+| html2text | 2025.4.15 | html2text | GPL-3.0-or-later | pure Python on `html.parser`, a handler call per tag | 0 |
+| markdownify | 1.2.4 | its own | MIT | BeautifulSoup tree, then a Python walk | 3 |
+| html-to-markdown | 4.1.1 | its own | MIT | Rust core; different output rules | not counted |
 
 html-to-markdown, also Rust-based, is faster than scribal on many tiny fragments (0.70× in the table), where
 html2text's interface (a settings object read on every call) costs scribal a few microseconds; scribal is faster on
@@ -139,8 +140,8 @@ html2text's API and output.
 ## Compatibility
 
 CPython 3.9 or newer (one abi3 wheel per platform): Linux x86-64 and aarch64 (manylinux and musllinux), macOS arm64 and
-x86-64, Windows x64. No runtime dependencies. Typed (`py.typed`). Every public name, setting, constant and flag is
-listed in [docs/COMPAT.md](docs/COMPAT.md).
+x86-64, Windows x64. It installs no other package; its wheel holds five crates. Typed (`py.typed`).
+Every public name, setting, constant and flag is listed in [docs/COMPAT.md](docs/COMPAT.md).
 
 ## How it works
 
