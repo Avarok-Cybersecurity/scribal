@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "scribal-md"
-version = "0.1.1"
+version = "0.1.2"
 description = "Fast HTML to Markdown in Rust: a drop-in for html2text 2025.4.15 with byte-identical output"
 requires-python = ">=3.9"
 license = "MIT OR Apache-2.0"

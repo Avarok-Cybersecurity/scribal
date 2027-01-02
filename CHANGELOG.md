@@ -6,6 +6,8 @@ All notable changes to scribal are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.1.2] - 2027-01-02
+
 ### Fixed
 
 - Long runs of blank lines, unclosed links, `@import` rules, style rules and references inside an unclosed `<title>` take
