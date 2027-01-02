@@ -6,6 +6,16 @@ All notable changes to scribal are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Long runs of blank lines, unclosed links, `@import` rules, style rules and references inside an unclosed `<title>` take
+  time in proportion to their length. Before, each searched the rest of the text again: one megabyte of blank lines took
+  minutes. The output is the same. Fuzzing found them, with a new target that repeats short fragments.
+
+### Added
+
+- Three fuzz targets, run on every change and every week (`fuzz/`, [docs/DESIGN.md](docs/DESIGN.md#fuzzing)).
+
 ## [0.1.1] - 2026-12-24
 
 ### Changed

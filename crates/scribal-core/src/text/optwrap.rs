@@ -12,18 +12,15 @@ fn has_link(line: &str) -> bool {
         return false;
     };
     let rest = &line[open + 1..];
+    // The last `)`: a bracket is closed if this lies after it, without a search of its own.
+    let last_close = rest.rfind(')').unwrap_or(0);
     for (j, _) in rest.match_indices(']') {
         let after = &rest[j + 1..];
         if after.starts_with(':') {
             return true;
         }
         let paren = after.strip_prefix(' ').unwrap_or(after);
-        if let Some(inner) = paren.strip_prefix('(') {
-            if inner.contains(')') {
-                return true;
-            }
-        }
-        if after.starts_with('(') && after[1..].contains(')') {
+        if paren.starts_with('(') && last_close > j {
             return true;
         }
     }

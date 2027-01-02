@@ -44,31 +44,20 @@ fn whatwg_end_at(raw: &str, p: usize, elem: &str) -> bool {
 /// a reference starts): the search `set_cdata_mode` compiles.
 pub fn find_raw_text_end(raw: &str, i: usize, elem: &str, kind: RawText) -> Option<usize> {
     let b = raw.as_bytes();
-    let end_tag = || {
-        let mut at = i;
-        while let Some(off) = memchr::memmem::find(&b[at..], b"</") {
-            let p = at + off;
-            let found = match kind {
-                RawText::Legacy => legacy_end_at(raw, p, elem),
-                _ => whatwg_end_at(raw, p, elem),
-            };
-            if found {
-                return Some(p);
-            }
-            at = p + 1;
-        }
-        None
+    let is_end = |p: usize| match kind {
+        RawText::Legacy => legacy_end_at(raw, p, elem),
+        _ => whatwg_end_at(raw, p, elem),
     };
     match kind {
         RawText::Plaintext => Some(raw.len()),
-        RawText::Escapable => {
-            let amp = memchr::memchr(b'&', &b[i..]).map(|o| i + o);
-            match (amp, end_tag()) {
-                (Some(a), Some(e)) => Some(a.min(e)),
-                (a, e) => a.or(e),
-            }
-        }
-        RawText::Legacy | RawText::Raw => end_tag(),
+        // One search for both marks: nothing after the nearer one is read, however many
+        // references the text has.
+        RawText::Escapable => memchr::memchr2_iter(b'<', b'&', &b[i..])
+            .map(|off| i + off)
+            .find(|&p| b[p] == b'&' || (b.get(p + 1) == Some(&b'/') && is_end(p))),
+        RawText::Legacy | RawText::Raw => memchr::memmem::find_iter(&b[i..], b"</")
+            .map(|off| i + off)
+            .find(|&p| is_end(p)),
     }
 }
 
