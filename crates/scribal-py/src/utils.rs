@@ -91,9 +91,9 @@ fn element_style<'py>(
     style_def: &Bound<'py, PyDict>,
     parent_style: &Bound<'py, PyDict>,
 ) -> PyResult<Bound<'py, PyDict>> {
-    let mut defs = Vec::new();
+    let mut defs = HashMap::new();
     for (k, v) in style_def.iter() {
-        defs.push((k.extract::<String>()?, props_of(v.cast::<PyDict>()?)?));
+        defs.insert(k.extract::<String>()?, props_of(v.cast::<PyDict>()?)?);
     }
     let parent = props_of(parent_style)?;
     dict_of(py, &css::element_style(class_, style, &defs, &parent))

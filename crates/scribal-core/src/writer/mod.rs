@@ -88,7 +88,7 @@ pub struct Writer {
     table_start: bool,
     td_count: usize,
     split_next_td: bool,
-    style_def: Vec<(String, Props)>,
+    style_def: std::collections::HashMap<String, Props>,
     tag_stack: Vec<StyledTag>,
     emphasis: i64,
 }
@@ -135,7 +135,7 @@ impl Writer {
             table_start: false,
             td_count: 0,
             split_next_td: false,
-            style_def: Vec::new(),
+            style_def: std::collections::HashMap::new(),
             tag_stack: Vec::new(),
             emphasis: 0,
         }

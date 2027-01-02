@@ -27,9 +27,24 @@ enum LineStart {
     Dash,
 }
 
-/// Offset of the character to escape for a match starting at `start`, if any.
-fn line_start_match(s: &str, start: usize, kind: LineStart) -> Option<usize> {
-    let p = start + s[start..].len() - s[start..].trim_start_matches(is_space).len();
+/// The first character of each line that is not white space. White space crosses lines, so lines
+/// that are blank share the character after them, which is given once: every line start before it
+/// matches the same way.
+fn line_inks(s: &str) -> impl Iterator<Item = usize> + '_ {
+    let mut seen = None;
+    let starts = std::iter::once(0).chain(s.match_indices('\n').map(|(i, _)| i + 1));
+    starts.filter_map(move |start| {
+        if seen.is_some_and(|p| start <= p) {
+            return None;
+        }
+        let p = s.len() - s[start..].trim_start_matches(is_space).len();
+        seen = Some(p);
+        Some(p)
+    })
+}
+
+/// Offset of the character to escape when the first ink of a line is at `p`, if any.
+fn line_start_match(s: &str, p: usize, kind: LineStart) -> Option<usize> {
     let rest = &s[p..];
     let (target, after) = match kind {
         LineStart::Dot => {
@@ -48,18 +63,9 @@ fn line_start_match(s: &str, start: usize, kind: LineStart) -> Option<usize> {
 }
 
 fn escape_line_starts(s: String, kind: LineStart) -> String {
-    let mut targets = Vec::new();
-    let mut resume = 0;
-    let starts = std::iter::once(0).chain(s.match_indices('\n').map(|(i, _)| i + 1));
-    for start in starts {
-        if start < resume || start > s.len() {
-            continue;
-        }
-        if let Some(t) = line_start_match(&s, start, kind) {
-            targets.push(t);
-            resume = t + 1;
-        }
-    }
+    let targets: Vec<usize> = line_inks(&s)
+        .filter_map(|p| line_start_match(&s, p, kind))
+        .collect();
     if targets.is_empty() {
         return s;
     }
@@ -75,11 +81,7 @@ fn escape_line_starts(s: String, kind: LineStart) -> String {
 }
 
 fn needs_line_escape(s: &str) -> bool {
-    let starts = std::iter::once(0).chain(s.match_indices('\n').map(|(i, _)| i + 1));
-    starts.into_iter().any(|start| {
-        let rest = s[start..].trim_start_matches(is_space);
-        rest.starts_with(['+', '-']) || rest.starts_with(is_decimal)
-    })
+    line_inks(s).any(|p| s[p..].starts_with(['+', '-']) || s[p..].starts_with(is_decimal))
 }
 
 /// `utils.escape_md_section(text, snob)`.

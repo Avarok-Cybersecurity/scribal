@@ -2,6 +2,7 @@
 //! a style-sheet parser and the style queries.
 
 use crate::text::chars::{is_space, strip};
+use std::collections::HashMap;
 
 /// An insertion-ordered property map, as a Python dict behaves.
 pub type Props = Vec<(String, String)>;
@@ -28,22 +29,53 @@ pub fn update(props: &mut Props, other: &Props) {
 
 /// `utils.dumb_property_dict(style)`.
 pub fn dumb_property_dict(style: &str) -> Props {
-    let mut props = Props::new();
-    for decl in style.split(';') {
-        if let Some((k, v)) = decl.split_once(':') {
-            set(&mut props, strip(k).to_lowercase(), strip(v).to_lowercase());
+    let pairs = style.split(';').filter_map(|decl| decl.split_once(':'));
+    in_order(pairs.map(|(k, v)| (strip(k).to_lowercase(), strip(v).to_lowercase())))
+}
+
+/// The pairs as a Python dict keeps them: a key's place is its first, its value the last.
+fn in_order<V>(pairs: impl Iterator<Item = (String, V)>) -> Vec<(String, V)> {
+    let mut places: HashMap<String, usize> = HashMap::new();
+    let mut out: Vec<(String, V)> = Vec::new();
+    for (key, value) in pairs {
+        match places.get(&key) {
+            Some(&at) => out[at].1 = value,
+            None => {
+                places.insert(key.clone(), out.len());
+                out.push((key, value));
+            }
         }
     }
-    props
+    out
+}
+
+const IMPORT: &str = "@import";
+
+/// `css` without its `@import` rules, the first one removed until there is none: what is left of
+/// one and right of it may form the next.
+fn without_imports(css: &str) -> String {
+    let mut out = String::with_capacity(css.len());
+    let mut rest = css;
+    loop {
+        let joined = (1..IMPORT.len())
+            .rev()
+            .find(|&k| out.ends_with(&IMPORT[..k]) && rest.starts_with(&IMPORT[k..]));
+        if let Some(k) = joined {
+            out.truncate(out.len() - k);
+        } else if let Some(at) = rest.find(IMPORT) {
+            out.push_str(&rest[..at]);
+            rest = &rest[at..];
+        } else {
+            out.push_str(rest);
+            return out;
+        }
+        rest = rest.split_once(';').map_or("", |(_, after)| after);
+    }
 }
 
 /// `utils.dumb_css_parser(data)`: selector → properties; `None` stands for the empty result.
 pub fn dumb_css_parser(data: &str) -> Vec<(String, Props)> {
-    let mut data = format!("{data};");
-    while let Some(at) = data.find("@import") {
-        let end = data[at..].find(';').map_or(data.len(), |o| at + o + 1);
-        data.replace_range(at..end, "");
-    }
+    let data = without_imports(&format!("{data};"));
     let mut rules: Vec<(String, Props)> = Vec::new();
     for piece in data.split('}') {
         if !strip(piece).contains('{') {
@@ -53,28 +85,22 @@ pub fn dumb_css_parser(data: &str) -> Vec<(String, Props)> {
         let (Some(sel), Some(decls), None) = (parts.next(), parts.next(), parts.next()) else {
             return Vec::new();
         };
-        let sel = strip(sel).to_owned();
-        let props = dumb_property_dict(decls);
-        match rules.iter_mut().find(|(s, _)| *s == sel) {
-            Some(slot) => slot.1 = props,
-            None => rules.push((sel, props)),
-        }
+        rules.push((strip(sel).to_owned(), dumb_property_dict(decls)));
     }
-    rules
+    in_order(rules.into_iter())
 }
 
 /// `utils.element_style(attrs, style_def, parent_style)`.
 pub fn element_style(
     class: Option<&str>,
     style: Option<&str>,
-    style_def: &[(String, Props)],
+    style_def: &HashMap<String, Props>,
     parent: &Props,
 ) -> Props {
     let mut out = parent.clone();
     if let Some(class) = class {
         for name in class.split(is_space).filter(|s| !s.is_empty()) {
-            let key = format!(".{name}");
-            if let Some((_, props)) = style_def.iter().find(|(s, _)| *s == key) {
+            if let Some(props) = style_def.get(&format!(".{name}")) {
                 update(&mut out, props);
             }
         }
@@ -128,5 +154,7 @@ mod tests {
             vec![(String::new(), vec![p("a", "b")])]
         );
         assert_eq!(dumb_css_parser("@import url(x);.a{b:c}").len(), 1);
+        assert_eq!(without_imports("a@im@import x;port y;b@import"), "ab");
+        assert_eq!(without_imports("@i@im@import;port;c"), "@ic");
     }
 }

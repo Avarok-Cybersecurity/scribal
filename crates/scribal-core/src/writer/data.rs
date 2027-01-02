@@ -191,12 +191,7 @@ impl Writer {
             self.preceding_stressed = false;
         }
         if self.style != 0 && self.s.google_doc {
-            for (sel, props) in dumb_css_parser(&data) {
-                match self.style_def.iter_mut().find(|(s, _)| *s == sel) {
-                    Some(slot) => slot.1 = props,
-                    None => self.style_def.push((sel, props)),
-                }
-            }
+            self.style_def.extend(dumb_css_parser(&data));
         }
         if self.automatic_link_text(&data, true) {
             return;

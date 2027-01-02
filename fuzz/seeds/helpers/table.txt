@@ -1,0 +1,5 @@
+a| bb| c
+---|---|---
+long word goof-ball -- and x--y| 2| 3
+@import x; .a{b:c; margin-left:72pt}
+1234567890123456

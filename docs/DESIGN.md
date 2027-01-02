@@ -33,3 +33,22 @@ it is set.
   `config` constants, the `HTML2Text` attribute defaults and the CLI parser.
 - PCND: defaults are exactly the interface's documented defaults, held in that one table.
 - Files ≤ 250 lines (`scripts/guards.sh`); no test-only code in shipped code; no `unsafe`.
+
+## Fuzzing
+
+`fuzz/` has three targets, each run for two minutes on every pull request and push and for half an hour every week
+(`.github/workflows/fuzz.yml`), with overflow checks:
+
+- `document`: any HTML, any settings, any `html.parser` revision. Converting in one call equals feeding, finishing and
+  wrapping step by step, and a `tag_callback` that declines every tag changes nothing.
+- `helpers`: the functions behind `scribal.utils`. Wrapping loses no character and keeps the width, padding keeps every
+  cell, escaping only adds backslashes, and list numbers equal `i128` arithmetic.
+- `repeated`: a short fragment repeated to 256 KiB, which must finish far below the limit of 10 seconds.
+
+Not covered by a target: the Python binding itself (`tests/` calls it), and the equality with html2text, which the
+differential tests check in Python.
+
+Time is not in proportion to the input in two cases, both inherited. Quotes and lists nested *n* deep write *n* marks on
+every line, as html2text does, so the output itself grows with the square of the depth. And on a Python whose own
+`html.parser` searches the rest of the text again at every tag nobody closed (before the change CPython made in 2025),
+scribal reproduces that parser and its cost. Limit the size of a document you do not trust.

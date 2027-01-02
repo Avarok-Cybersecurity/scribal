@@ -166,8 +166,9 @@ unmodified against it. The differences are listed in [docs/COMPAT.md](docs/COMPA
 html2text is GPL-3.0-or-later; scribal is an independent implementation and contains none of its code
 ([NOTICE](NOTICE)).
 
-**Is it safe on untrusted HTML?** The Rust core forbids `unsafe` code, is fuzzed by property tests, and is linear in
-the input. It does not sanitise: link targets and text pass through, as in html2text ([SECURITY.md](SECURITY.md)).
+**Is it safe on untrusted HTML?** The Rust core forbids `unsafe` code, and every change and every week it is fuzzed (the targets
+`document`, `helpers` and `repeated`). Time grows with the length of the input and of the output; two cases where that
+is not enough are in [DESIGN.md](docs/DESIGN.md#fuzzing). It does not sanitise: link targets and text pass through, as in html2text ([SECURITY.md](SECURITY.md)).
 
 **Can I convert many documents in parallel?** Yes. Conversion releases the GIL, so a `ThreadPoolExecutor` scales
 across cores (537 MB/s at 4 threads, 1,210 MB/s at 16).
