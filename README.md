@@ -26,7 +26,7 @@ flags and output as html2text 2025.4.15. html2text's own test suite passes unmod
 
 ---
 
-**Status.** Version 0.1.1.
+**Status.** Version 0.1.2.
 
 **What it is.** scribal turns HTML into plain text that is also readable Markdown: headings become `#` lines,
 emphasis `_x_` and `**x**`, links `[text](url)` or reference links, lists, pipe tables and re-wrapped paragraphs. It
@@ -75,7 +75,7 @@ Change the import; nothing else:
 + import scribal as html2text
 ```
 
-In `requirements.txt`, replace `html2text==2025.4.15` with `scribal-md==0.1.1`. The command is `scribal` instead of
+In `requirements.txt`, replace `html2text==2025.4.15` with `scribal-md==0.1.2`. The command is `scribal` instead of
 `html2text`, with the same flags. Item-by-item status, including the few documented differences (version attributes,
 the command name, internal converter state): [docs/COMPAT.md](docs/COMPAT.md).
 

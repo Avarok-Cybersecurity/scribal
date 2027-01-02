@@ -8,7 +8,7 @@
 > implementation with a Rust core.
 
 Package: scribal-md (import scribal); PyPI https://pypi.org/project/scribal-md/
-Version: 0.1.1
+Version: 0.1.2
 License: MIT OR Apache-2.0
 Repository: https://github.com/Avarok-Cybersecurity/scribal
 Website: https://scribal.avarok.net

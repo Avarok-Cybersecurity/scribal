@@ -6,6 +6,8 @@ All notable changes to scribal are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.1.2] - 2027-01-02
+
 ### Fixed
 
 - Long runs of blank lines, unclosed links, `@import` rules, style rules and references inside an unclosed `<title>` take
@@ -36,6 +38,7 @@ All notable changes to scribal are recorded here. The format follows
   command-line cases, differential tests against html2text, property tests.
 - Benchmarks against html2text, markdownify and html-to-markdown.
 
-[Unreleased]: https://github.com/Avarok-Cybersecurity/scribal/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/Avarok-Cybersecurity/scribal/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/Avarok-Cybersecurity/scribal/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Avarok-Cybersecurity/scribal/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Avarok-Cybersecurity/scribal/releases/tag/v0.1.0
